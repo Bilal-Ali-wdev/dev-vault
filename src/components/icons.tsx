@@ -120,6 +120,7 @@ const P = {
     </>
   ),
   download: <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />,
+  upload: <path d="M12 21V9M7 14l5-5 5 5M5 3h14" />,
   logout: <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11" />,
   play: <path d="M7 4v16l13-8z" />,
   stop: <rect x="6" y="6" width="12" height="12" rx="2" />,

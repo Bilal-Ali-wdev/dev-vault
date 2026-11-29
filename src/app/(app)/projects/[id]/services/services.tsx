@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icons";
 import { EmptyState } from "@/components/page-header";
+import { ServiceLogo } from "@/components/service-logo";
 import { api, Drawer, ErrorNote, Field, Spinner } from "@/components/ui";
 import { ENV_META, SERVICE_CATALOG, SIGN_IN_OPTIONS } from "@/lib/catalog";
 
@@ -15,12 +16,7 @@ const AV = ["#0A8D7C", "#F6921E", "#3B6FD8", "#7A5AF8", "#D6457A"];
 const FREE = /^(free|hobby|developer|starter)?$/i;
 
 function Mark({ catalogId, name }: { catalogId: string; name: string }) {
-  const c = SERVICE_CATALOG.find((x) => x.id === catalogId);
-  return (
-    <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg text-[11px] font-extrabold text-white" style={{ background: c?.c ?? "#64748B" }}>
-      {c?.short ?? name.slice(0, 2).toUpperCase()}
-    </span>
-  );
+  return <ServiceLogo catalogId={catalogId} name={name} />;
 }
 
 type Draft = Omit<ServiceDTO, "id" | "envVars" | "category"> & { id?: string; customName: string; createVaultKeys: boolean };

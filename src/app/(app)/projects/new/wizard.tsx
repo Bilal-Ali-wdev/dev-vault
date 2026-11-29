@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icons";
+import { ServiceLogo } from "@/components/service-logo";
 import { api, ErrorNote, Field, Spinner } from "@/components/ui";
 import { PROJECT_TYPES, SERVICE_CATALOG, SERVICE_CATEGORIES, SIGN_IN_OPTIONS, STACK_GROUPS } from "@/lib/catalog";
 import { cn } from "@/lib/format";
+import { EnvImportPanel, filledRows, invalidRow, type EnvId, type EnvRow } from "./env-import-panel";
 
 const STEPS = [
   ["Basics", "Name and links"],
@@ -27,6 +29,8 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
   const [sel, setSel] = useState<Record<string, boolean>>({});
   const [f, setF] = useState<Record<string, Acct>>({});
   const [openId, setOpenId] = useState("");
+  const [envRows, setEnvRows] = useState<EnvRow[]>([]);
+  const [envTargets, setEnvTargets] = useState<EnvId[]>(["development"]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -42,6 +46,8 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
     return [...m.entries()];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, f]);
+  const imported = filledRows(envRows);
+  const importedKeys = new Set(imported.map((r) => r.key.trim().toUpperCase()));
   const stackList = Object.keys(stack).filter((k) => stack[k]);
   const catalog = SERVICE_CATALOG.filter((s) => (cat === "All" || s.cat === cat) && (!q || s.name.toLowerCase().includes(q.toLowerCase())));
 
@@ -52,6 +58,10 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
       for (const [k, v] of [["Repository URL", basics.repoUrl], ["Live URL", basics.liveUrl]]) {
         if (v && !/^https?:\/\/\S+$/.test(v.trim())) return setError(`${k} must start with https://`);
       }
+    }
+    if (step === 2) {
+      const bad = invalidRow(envRows);
+      if (bad) return setError(`"${bad.key.trim()}" isn't a valid variable name — use letters, numbers and underscores.`);
     }
     setStep(Math.min(3, step + 1));
   }
@@ -73,6 +83,8 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
             return { catalogId: s.id, accountEmail: a.email, signInWith: a.signIn, plan: a.plan, region: a.region, dashboardUrl: a.url, notes: a.notes };
           }),
           createVaultKeys: true,
+          envVars: imported.map((r) => ({ key: r.key.trim(), value: r.value })),
+          envEnvironments: envTargets,
         },
       });
       router.push(`/projects/${r.id}/services`);
@@ -191,6 +203,17 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
 
           {step === 2 && (
             <>
+              <EnvImportPanel
+                rows={envRows}
+                setRows={setEnvRows}
+                envs={envTargets}
+                setEnvs={setEnvTargets}
+                onDetected={(ids) => {
+                  if (!ids.length) return;
+                  setSel((prev) => ({ ...prev, ...Object.fromEntries(ids.map((id) => [id, true])) }));
+                  setCat("All");
+                }}
+              />
               <section className="card flex flex-col gap-[18px] p-6">
                 <div className="flex flex-wrap items-start gap-3">
                   <div className="min-w-[240px] flex-1">
@@ -224,9 +247,7 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
                         }}
                         className={cn("flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left", on ? "border-[1.5px] border-brand-500 bg-brand-25" : "border border-line bg-white")}
                       >
-                        <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg text-[11px] font-extrabold text-white" style={{ background: s.c }}>
-                          {s.short}
-                        </span>
+                        <ServiceLogo catalogId={s.id} name={s.name} />
                         <span className="flex min-w-0 flex-1 flex-col items-start gap-px">
                           <span className="max-w-full truncate text-[13px] font-semibold text-ink">{s.name}</span>
                           <span className="text-[11px] text-muted">{s.cat}</span>
@@ -252,9 +273,7 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
                     return (
                       <div key={s.id} className="border-b border-line-soft last:border-0">
                         <button type="button" onClick={() => setOpenId(isOpen ? "" : s.id)} aria-expanded={isOpen} className="flex w-full items-center gap-3 px-5 py-3.5 text-left">
-                          <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg text-[11px] font-extrabold text-white" style={{ background: s.c }}>
-                            {s.short}
-                          </span>
+                          <ServiceLogo catalogId={s.id} name={s.name} />
                           <span className="flex min-w-0 flex-1 flex-col">
                             <span className="font-semibold text-ink">{s.name}</span>
                             <span className="truncate text-xs text-muted">{a.email ? `${a.email} · ${a.signIn}${a.plan ? " · " + a.plan : ""}` : "Account not set yet"}</span>
@@ -287,12 +306,14 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
                               <span className="text-xs font-medium text-ink-2">Environment variables for this service</span>
                               <div className="flex flex-wrap items-center gap-1.5">
                                 {s.env.map((e) => (
-                                  <span key={e} className="inline-flex items-center gap-1.5 rounded-md border border-line bg-[#F3F4F6] px-2 py-[3px] font-mono text-xs">
-                                    <Icon name="padlock" size={11} strokeWidth={2.4} className="text-brand" />
+                                  <span key={e} className={cn("inline-flex items-center gap-1.5 rounded-md border px-2 py-[3px] font-mono text-xs", importedKeys.has(e) ? "border-brand-500/40 bg-brand-25" : "border-line bg-[#F3F4F6]")}>
+                                    <Icon name={importedKeys.has(e) ? "check" : "padlock"} size={11} strokeWidth={2.4} className="text-brand" />
                                     {e}
                                   </span>
                                 ))}
-                                <span className="text-xs text-muted">Created empty in the Vault — add values there.</span>
+                                <span className="text-xs text-muted">
+                                  {s.env.every((e) => importedKeys.has(e)) ? "Values imported from your .env." : s.env.some((e) => importedKeys.has(e)) ? "Imported keys get their values; the rest are created empty." : "Created empty in the Vault — add values there."}
+                                </span>
                               </div>
                             </div>
                             <Field label="Notes" htmlFor={`${s.id}-n`} className="col-span-full">
@@ -327,6 +348,11 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
                   <div className="mt-1 font-semibold">{stackList.join(" · ") || "—"}</div>
                 </div>
                 <div className="rounded-[10px] bg-canvas p-3.5">
+                  <div className="text-xs text-muted">Environment variables</div>
+                  <div className="mt-1 font-semibold">{imported.length ? `${imported.length} imported` : "—"}</div>
+                  {imported.length > 0 && <div className="mt-0.5 text-xs text-muted">Encrypted into {envTargets.join(", ")}</div>}
+                </div>
+                <div className="rounded-[10px] bg-canvas p-3.5">
                   <div className="text-xs text-muted">Services</div>
                   <div className="mt-1 font-semibold">
                     {selected.length} services · {accounts.length} accounts
@@ -347,7 +373,12 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
                     <tbody>
                       {selected.map((s) => (
                         <tr key={s.id}>
-                          <td className="border-t border-line-row px-3.5 py-2.5 font-semibold">{s.name}</td>
+                          <td className="border-t border-line-row px-3.5 py-2.5 font-semibold">
+                            <span className="flex items-center gap-2">
+                              <ServiceLogo catalogId={s.id} name={s.name} size={22} className="rounded-md" />
+                              {s.name}
+                            </span>
+                          </td>
                           <td className="border-t border-line-row px-3.5 py-2.5">{acct(s.id).email || "—"}</td>
                           <td className="border-t border-line-row px-3.5 py-2.5 text-muted">{acct(s.id).signIn}</td>
                           <td className="border-t border-line-row px-3.5 py-2.5 text-muted">{acct(s.id).plan || "—"}</td>

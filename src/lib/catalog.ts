@@ -1,24 +1,26 @@
 // Shared between client and server — no secrets here.
 
-export type CatalogService = { id: string; name: string; cat: string; short: string; c: string; env: string[]; url: string };
+/** `match` recognises this service from env-var names when a .env file is imported. */
+export type CatalogService = { id: string; name: string; cat: string; short: string; c: string; env: string[]; url: string; match?: RegExp };
 
 export const SERVICE_CATALOG: CatalogService[] = [
-  { id: "upstash", name: "Upstash Redis", cat: "Cache & queues", short: "UP", c: "#00A86B", env: ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"], url: "https://console.upstash.com" },
-  { id: "supabase", name: "Supabase", cat: "Databases", short: "SB", c: "#1F7A4D", env: ["DATABASE_URL", "SUPABASE_ANON_KEY"], url: "https://supabase.com/dashboard" },
-  { id: "neon", name: "Neon Postgres", cat: "Databases", short: "NE", c: "#0E7C6B", env: ["DATABASE_URL"], url: "https://console.neon.tech" },
-  { id: "mongo", name: "MongoDB Atlas", cat: "Databases", short: "MG", c: "#13814A", env: ["MONGODB_URI"], url: "https://cloud.mongodb.com" },
-  { id: "stripe", name: "Stripe", cat: "Payments", short: "ST", c: "#5B4FD6", env: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"], url: "https://dashboard.stripe.com" },
-  { id: "resend", name: "Resend", cat: "Email", short: "RS", c: "#111827", env: ["RESEND_API_KEY"], url: "https://resend.com/overview" },
-  { id: "sendgrid", name: "SendGrid", cat: "Email", short: "SG", c: "#1A73C8", env: ["SENDGRID_API_KEY"], url: "https://app.sendgrid.com" },
-  { id: "google", name: "Google Cloud / Gmail", cat: "Auth", short: "G", c: "#C5372C", env: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"], url: "https://console.cloud.google.com" },
-  { id: "clerk", name: "Clerk", cat: "Auth", short: "CL", c: "#6C47FF", env: ["CLERK_SECRET_KEY"], url: "https://dashboard.clerk.com" },
-  { id: "vercel", name: "Vercel", cat: "Hosting", short: "VC", c: "#111827", env: ["VERCEL_TOKEN"], url: "https://vercel.com/dashboard" },
-  { id: "aws", name: "AWS", cat: "Hosting", short: "AW", c: "#B15D00", env: ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"], url: "https://console.aws.amazon.com" },
-  { id: "cloudinary", name: "Cloudinary", cat: "Storage", short: "CD", c: "#2E5BBA", env: ["CLOUDINARY_URL"], url: "https://console.cloudinary.com" },
-  { id: "openai", name: "OpenAI", cat: "AI", short: "AI", c: "#1E293B", env: ["OPENAI_API_KEY"], url: "https://platform.openai.com" },
-  { id: "gemini", name: "Google Gemini", cat: "AI", short: "GM", c: "#2B56B0", env: ["GOOGLE_API_KEY"], url: "https://aistudio.google.com" },
-  { id: "sentry", name: "Sentry", cat: "Monitoring", short: "SE", c: "#5E3A87", env: ["SENTRY_DSN"], url: "https://sentry.io" },
-  { id: "posthog", name: "PostHog", cat: "Monitoring", short: "PH", c: "#C2410C", env: ["POSTHOG_KEY"], url: "https://app.posthog.com" },
+  { id: "upstash", name: "Upstash Redis", cat: "Cache & queues", short: "UP", c: "#00A86B", env: ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"], url: "https://console.upstash.com", match: /^(UPSTASH_|KV_REST_API_)/ },
+  { id: "supabase", name: "Supabase", cat: "Databases", short: "SB", c: "#1F7A4D", env: ["DATABASE_URL", "SUPABASE_ANON_KEY"], url: "https://supabase.com/dashboard", match: /SUPABASE/ },
+  { id: "neon", name: "Neon Postgres", cat: "Databases", short: "NE", c: "#0E7C6B", env: ["DATABASE_URL"], url: "https://console.neon.tech", match: /^(NEON_|PGHOST$|PGUSER$|PGPASSWORD$|PGDATABASE$)/ },
+  { id: "mongo", name: "MongoDB Atlas", cat: "Databases", short: "MG", c: "#13814A", env: ["MONGODB_URI"], url: "https://cloud.mongodb.com", match: /^(MONGODB_|MONGO_)/ },
+  { id: "stripe", name: "Stripe", cat: "Payments", short: "ST", c: "#5B4FD6", env: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"], url: "https://dashboard.stripe.com", match: /STRIPE/ },
+  { id: "resend", name: "Resend", cat: "Email", short: "RS", c: "#111827", env: ["RESEND_API_KEY"], url: "https://resend.com/overview", match: /^RESEND_/ },
+  { id: "nodemailer", name: "Nodemailer (SMTP)", cat: "Email", short: "NM", c: "#22B573", env: ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "SMTP_FROM"], url: "https://nodemailer.com", match: /^(SMTP_|MAIL_|EMAIL_(HOST|PORT|USER|PASS|SERVER|FROM))/ },
+  { id: "sendgrid", name: "SendGrid", cat: "Email", short: "SG", c: "#1A73C8", env: ["SENDGRID_API_KEY"], url: "https://app.sendgrid.com", match: /^SENDGRID_/ },
+  { id: "google", name: "Google Cloud / Gmail", cat: "Auth", short: "G", c: "#C5372C", env: ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"], url: "https://console.cloud.google.com", match: /^(GOOGLE_CLIENT_|GOOGLE_OAUTH|GMAIL_|GCP_|GOOGLE_APPLICATION_CREDENTIALS)/ },
+  { id: "clerk", name: "Clerk", cat: "Auth", short: "CL", c: "#6C47FF", env: ["CLERK_SECRET_KEY"], url: "https://dashboard.clerk.com", match: /CLERK_/ },
+  { id: "vercel", name: "Vercel", cat: "Hosting", short: "VC", c: "#111827", env: ["VERCEL_TOKEN"], url: "https://vercel.com/dashboard", match: /^VERCEL_/ },
+  { id: "aws", name: "AWS", cat: "Hosting", short: "AW", c: "#B15D00", env: ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"], url: "https://console.aws.amazon.com", match: /^AWS_/ },
+  { id: "cloudinary", name: "Cloudinary", cat: "Storage", short: "CD", c: "#2E5BBA", env: ["CLOUDINARY_URL"], url: "https://console.cloudinary.com", match: /CLOUDINARY_/ },
+  { id: "openai", name: "OpenAI", cat: "AI", short: "AI", c: "#1E293B", env: ["OPENAI_API_KEY"], url: "https://platform.openai.com", match: /^OPENAI_/ },
+  { id: "gemini", name: "Google Gemini", cat: "AI", short: "GM", c: "#2B56B0", env: ["GOOGLE_API_KEY"], url: "https://aistudio.google.com", match: /^(GEMINI_|GOOGLE_API_KEY$|GOOGLE_GENERATIVE_AI_)/ },
+  { id: "sentry", name: "Sentry", cat: "Monitoring", short: "SE", c: "#5E3A87", env: ["SENTRY_DSN"], url: "https://sentry.io", match: /SENTRY_/ },
+  { id: "posthog", name: "PostHog", cat: "Monitoring", short: "PH", c: "#C2410C", env: ["POSTHOG_KEY"], url: "https://app.posthog.com", match: /POSTHOG_/ },
 ];
 
 export const SERVICE_CATEGORIES = ["All", "Databases", "Cache & queues", "Auth", "Email", "Payments", "Hosting", "Storage", "AI", "Monitoring"];
