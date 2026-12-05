@@ -38,3 +38,12 @@ export function LogoMark({ size = 30, className, label = "DevVault" }: { variant
     </svg>
   );
 }
+
+/** "DEV VAULT" text only, cropped tight to the letters. Width follows the 187:16.5 aspect ratio. */
+export function Wordmark({ variant = "dark", height = 14, className }: { variant?: keyof typeof TEXT; height?: number; className?: string }) {
+  return (
+    <svg viewBox="72 24 187 16.5" height={height} width={(height * 187) / 16.5} aria-hidden="true" className={className} style={{ flex: "none" }}>
+      <path d={WORDMARK} fill={TEXT[variant]} />
+    </svg>
+  );
+}

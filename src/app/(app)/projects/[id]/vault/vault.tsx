@@ -152,12 +152,12 @@ export function Vault({ projectId, projectName, secrets, audit, overdue, service
           </div>
           <div className="flex min-w-[240px] flex-1 flex-col gap-0.5">
             <span className="font-semibold">Encrypted with AES-256-GCM</span>
-            <span className="text-[13px] text-muted">Values are encrypted before they reach the database. Reveals, copies and exports require a fresh MFA check and are audit-logged.</span>
+            <span className="text-[13px] text-muted">Values are encrypted before they reach the database. Reveals, copies and exports ask you to confirm it&apos;s you and are audit-logged.</span>
           </div>
           {mfaAgoMin !== null ? (
-            <span className="rounded-md bg-success-50 px-[9px] py-1 text-xs font-semibold text-success">MFA verified {mfaAgoMin === 0 ? "just now" : `${mfaAgoMin} min ago`}</span>
+            <span className="rounded-md bg-success-50 px-[9px] py-1 text-xs font-semibold text-success">Verified {mfaAgoMin === 0 ? "just now" : `${mfaAgoMin} min ago`}</span>
           ) : (
-            <span className="rounded-md bg-chip px-[9px] py-1 text-xs font-semibold text-ink-3">MFA check needed to reveal</span>
+            <span className="rounded-md bg-chip px-[9px] py-1 text-xs font-semibold text-ink-3">Confirmation needed to reveal</span>
           )}
         </div>
 

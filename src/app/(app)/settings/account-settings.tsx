@@ -8,7 +8,7 @@ import { api, ErrorNote, Field, Modal, Spinner } from "@/components/ui";
 
 type Db = { id: string; provider: Provider; label: string; hint: string; isDefault: boolean; lastTest: { ok: boolean; meta: string; ms: number; at: string } | null };
 
-export function AccountSettings({ user, databases }: { user: { name: string; email: string; mfaSince: string; recoveryLeft: number }; databases: Db[] }) {
+export function AccountSettings({ user, databases }: { user: { name: string; email: string; mfaEnabled: boolean; mfaSince: string; recoveryLeft: number }; databases: Db[] }) {
   const router = useRouter();
   const [name, setName] = useState(user.name);
   const [saving, setSaving] = useState(false);
@@ -83,14 +83,23 @@ export function AccountSettings({ user, databases }: { user: { name: string; ema
       <section className="card flex flex-col gap-3 p-6">
         <h2 className="m-0 text-lg font-bold">Security</h2>
         <div className="flex flex-wrap items-center gap-3 rounded-[10px] border border-line-soft p-3.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-[9px] bg-success-50 text-success">
+          <span className={`flex h-9 w-9 items-center justify-center rounded-[9px] ${user.mfaEnabled ? "bg-success-50 text-success" : "bg-chip text-ink-3"}`}>
             <Icon name="shieldCheck" size={18} />
           </span>
-          <div className="flex flex-1 flex-col">
-            <span className="font-semibold">Authenticator app (TOTP) is on</span>
-            <span className="text-xs text-muted">Since {user.mfaSince}</span>
-          </div>
-          <span className={`pill ${user.recoveryLeft <= 3 ? "bg-warn-50 text-warn" : "bg-chip text-ink-2"}`}>{user.recoveryLeft} recovery codes left</span>
+          {user.mfaEnabled ? (
+            <>
+              <div className="flex flex-1 flex-col">
+                <span className="font-semibold">Authenticator app (TOTP) is on</span>
+                <span className="text-xs text-muted">Since {user.mfaSince}</span>
+              </div>
+              <span className={`pill ${user.recoveryLeft <= 3 ? "bg-warn-50 text-warn" : "bg-chip text-ink-2"}`}>{user.recoveryLeft} recovery codes left</span>
+            </>
+          ) : (
+            <div className="flex flex-1 flex-col">
+              <span className="font-semibold">Password and verified email</span>
+              <span className="text-xs text-muted">Revealing, copying or exporting secrets asks for your password first.</span>
+            </div>
+          )}
         </div>
       </section>
 

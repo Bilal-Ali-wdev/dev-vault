@@ -196,8 +196,8 @@ function QuickSearch({ nav }: { nav: Nav }) {
   }
 
   return (
-    <div className="relative min-w-0 flex-1 max-sm:hidden md:max-w-[380px]">
-      <label className={cn("flex items-center gap-2 rounded-full bg-paper px-3.5 py-2 text-[13px] text-[#8A8A86] ring-1 transition", focus ? "bg-white ring-coal" : "ring-transparent")}>
+    <div className="relative w-[240px] min-w-0 max-lg:w-[180px] max-md:hidden">
+      <label className={cn("flex h-9 items-center gap-2 rounded-full border px-3 text-[13px] text-[#8A8A86] transition", focus ? "border-coal bg-white shadow-[0_0_0_3px_rgba(212,249,76,.45)]" : "border-[#EDEDE8] bg-[#FAFAF8] hover:border-[#D9D9D4]")}>
         <Icon name="search" size={14} />
         <span className="sr-only-x">Search projects and pages</span>
         <input
@@ -221,13 +221,13 @@ function QuickSearch({ nav }: { nav: Nav }) {
             if (e.key === "Enter" && results[hi]) go(results[hi].href);
             if (e.key === "Escape") ref.current?.blur();
           }}
-          placeholder="Search projects, pages…"
+          placeholder="Search…"
           className="min-w-0 flex-1 border-0 bg-transparent text-coal outline-none placeholder:text-[#8A8A86]"
         />
-        <span className="kbd border-[#E4E4DF] text-[10px] text-[#8A8A86] max-md:hidden">Ctrl K</span>
+        <span className="flex-none rounded-md border border-[#E4E4DF] bg-white px-1.5 py-px font-mono text-[10px] font-medium text-[#8A8A86] max-lg:hidden">Ctrl K</span>
       </label>
       {focus && (
-        <div role="listbox" className="absolute top-[calc(100%+8px)] left-0 z-50 w-full min-w-[300px] overflow-hidden rounded-[14px] border border-line bg-white p-1.5 shadow-[0_18px_40px_-12px_rgba(17,17,17,.25)]">
+        <div role="listbox" className="absolute top-[calc(100%+8px)] right-0 z-50 w-[320px] overflow-hidden rounded-[14px] border border-line bg-white p-1.5 shadow-[0_18px_40px_-12px_rgba(17,17,17,.25)]">
           {results.length === 0 && <div className="px-3 py-3 text-[13px] text-muted">No matches for “{q}”.</div>}
           {results.map((r, i) => (
             <button
@@ -259,10 +259,121 @@ function QuickSearch({ nav }: { nav: Nav }) {
   );
 }
 
+const SECTIONS: Record<string, string> = {
+  "": "Overview",
+  tasks: "Tasks",
+  sessions: "Sessions",
+  assistant: "AI assistant",
+  github: "GitHub",
+  services: "Services",
+  vault: "Vault",
+  docs: "Docs",
+  settings: "Settings",
+};
+
+/** What the header shows on the left for the current route. */
+function usePageTitle(nav: Nav): { crumb: string; title: string; icon?: IconName; color?: string } {
+  const path = usePathname();
+  if (path === "/projects/new") return { crumb: "Projects", title: "New project", icon: "plus" };
+  const m = path.match(/^\/projects\/([a-f0-9]{24})(?:\/([^/]+))?/);
+  if (m) {
+    const p = nav.projects.find((x) => x.id === m[1]);
+    return { crumb: `Projects / ${p?.name ?? "Project"}`, title: SECTIONS[m[2] ?? ""] ?? "Overview", color: p?.color, icon: "folder" };
+  }
+  const page = [...PAGES, { href: "/settings", icon: "settings" as IconName, label: "Settings" }].find((x) => x.href === path);
+  return { crumb: "Workspace", title: page?.label ?? "DevVault", icon: page?.icon ?? "home" };
+}
+
+function SessionChip({ active }: { active: NonNullable<Nav["active"]> }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <Link
+      href={`/projects/${active.projectId}/sessions`}
+      title={`Session running on ${active.projectName}`}
+      className="flex h-9 items-center gap-2 rounded-full bg-coal pr-3.5 pl-3 text-xs font-medium text-white hover:text-white max-lg:hidden"
+    >
+      <span className="h-2 w-2 animate-pulse rounded-full bg-lime" />
+      <span className="max-w-[120px] truncate">{active.projectName}</span>
+      <span className="font-mono text-lime">{duration(now - new Date(active.startedAt).getTime())}</span>
+    </Link>
+  );
+}
+
+function ProfileMenu({ user }: { user: Nav["user"] }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={box} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className={cn("flex h-10 items-center gap-2.5 rounded-full py-1 pr-2.5 pl-1 transition-colors", open ? "bg-paper" : "hover:bg-paper")}
+      >
+        <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-coal text-[11px] font-bold text-lime">{initials(user.name)}</span>
+        <span className="flex flex-col items-start leading-tight max-sm:hidden">
+          <span className="max-w-[140px] truncate text-[13px] font-semibold text-coal">{user.name}</span>
+          <span className="text-[11px] text-[#8A8A86]">Member</span>
+        </span>
+        <Icon name="chevronDown" size={14} className={cn("text-[#8A8A86] transition-transform duration-200 max-sm:hidden", open && "rotate-180")} />
+      </button>
+      {/* Always mounted so it can animate out (and so the sign-out confirm modal survives); hidden via inert when closed. */}
+      <div
+        role="menu"
+        inert={!open}
+        aria-hidden={!open}
+        className={cn(
+          "absolute top-[calc(100%+8px)] right-0 z-50 w-[248px] origin-top-right overflow-hidden rounded-[14px] border border-line bg-white p-1.5 shadow-[0_18px_40px_-12px_rgba(17,17,17,.25)]",
+          "transition-[opacity,transform,visibility] duration-200 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none",
+          open ? "visible translate-y-0 scale-100 opacity-100" : "invisible -translate-y-1.5 scale-95 opacity-0"
+        )}
+      >
+        <div className="flex items-center gap-2.5 rounded-[10px] bg-paper px-2.5 py-2.5">
+          <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-coal text-xs font-bold text-lime">{initials(user.name)}</span>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-[13px] font-semibold text-coal">{user.name}</span>
+            <span className="truncate text-xs text-[#6B6B68]">{user.email}</span>
+          </span>
+        </div>
+        <div className="mt-1 flex flex-col">
+          <Link href="/settings" role="menuitem" onClick={() => setOpen(false)} className="flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] text-ink-2 hover:bg-paper hover:text-coal">
+            <Icon name="settings" size={15} />
+            Account settings
+          </Link>
+          <Link href="/#pricing" role="menuitem" onClick={() => setOpen(false)} className="flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] text-ink-2 hover:bg-paper hover:text-coal">
+            <Icon name="sparkle" size={15} />
+            Upgrade to Pro
+          </Link>
+          <span className="my-1 h-px bg-line-soft" />
+          <SignOutButton iconSize={15} className="flex h-9 items-center gap-2.5 rounded-[10px] px-2.5 text-left text-[13px] text-danger hover:bg-danger-50" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Member app frame — same look as the admin shell: floating sidebar + rounded header card. */
 export function AppShell({ nav, children }: { nav: Nav; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const page = usePageTitle(nav);
 
   return (
     <div className="flex min-h-screen gap-2.5 bg-[#F6F6F3] p-2.5 text-sm text-coal">
@@ -271,33 +382,43 @@ export function AppShell({ nav, children }: { nav: Nav; children: React.ReactNod
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Header, page headers and page content share one centred column so their edges line up. */}
         <div className="mx-auto flex w-full max-w-[1240px] min-w-0 flex-1 flex-col gap-3.5 [&_main]:px-0 [&_main]:pt-0">
-          <header className="sticky top-2.5 z-30 flex h-16 items-center gap-3 rounded-[16px] bg-white/95 px-4 backdrop-blur">
-            <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-full bg-paper md:hidden">
+          <header className="sticky top-2.5 z-30 flex h-[68px] items-center gap-3 rounded-[16px] border border-[#EDEDE8] bg-white/90 px-3 shadow-[0_1px_2px_rgba(17,17,17,.04)] backdrop-blur-md sm:px-4">
+            <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-full border border-[#EDEDE8] md:hidden">
               <Icon name="menu" />
             </button>
-            <span className="md:hidden">
-              <Logo height={24} />
-            </span>
-            <QuickSearch nav={nav} />
-            <div className="ml-auto flex items-center gap-2.5">
-              <Link href="/projects/new" className="btn-primary h-9 rounded-full px-3.5 max-sm:hidden">
-                <Icon name="plus" size={14} strokeWidth={2.4} />
-                New project
-              </Link>
-              <Link href="/tasks" aria-label={`${nav.openTasks} open tasks`} title="Open tasks" className="relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-paper text-[#6B6B68] hover:text-coal">
-                <Icon name="bell" size={15} />
-                {nav.openTasks > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-lime px-1 text-[9px] font-bold text-coal ring-2 ring-white">{nav.openTasks > 99 ? "99+" : nav.openTasks}</span>
-                )}
-              </Link>
-              <Link href="/settings" title={nav.user.email} className="flex items-center gap-2 rounded-full bg-paper py-1 pr-3 pl-1 text-coal hover:text-coal max-sm:pr-1">
-                <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-lime text-[11px] font-bold text-coal ring-2 ring-white">{initials(nav.user.name)}</span>
-                <span className="flex flex-col leading-tight max-sm:hidden">
-                  <span className="max-w-[140px] truncate text-[12px] font-semibold">{nav.user.name}</span>
-                  <span className="text-[9px] tracking-wide text-[#8A8A86]">MEMBER</span>
-                </span>
-              </Link>
+
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <span
+                className={cn("flex h-10 w-10 flex-none items-center justify-center rounded-[12px] max-sm:hidden", page.color ? "text-[15px] font-bold text-white" : "bg-lime text-coal")}
+                style={page.color ? { background: page.color } : undefined}
+              >
+                {page.color ? page.crumb.split(" / ")[1]?.[0]?.toUpperCase() : <Icon name={page.icon ?? "home"} size={17} />}
+              </span>
+              <div className="flex min-w-0 flex-col leading-tight">
+                <span className="truncate text-[11px] font-medium tracking-[0.02em] text-[#8A8A86]">{page.crumb}</span>
+                <span className="truncate font-display text-[17px] font-bold tracking-[-0.02em] text-coal">{page.title}</span>
+              </div>
             </div>
+
+            <QuickSearch nav={nav} />
+            {nav.active && <SessionChip active={nav.active} />}
+            <Link href="/projects/new" className="btn h-9 rounded-full bg-lime px-3.5 text-coal hover:bg-[#c6ef2a] hover:text-coal max-sm:w-9 max-sm:px-0" aria-label="New project">
+              <Icon name="plus" size={15} strokeWidth={2.4} />
+              <span className="max-sm:hidden">New project</span>
+            </Link>
+
+            <span className="h-7 w-px bg-[#EDEDE8] max-sm:hidden" aria-hidden="true" />
+
+            <Link
+              href="/tasks"
+              aria-label={`${nav.openTasks} open tasks`}
+              title="Open tasks"
+              className="relative inline-flex h-9 w-9 flex-none items-center justify-center rounded-full border border-[#EDEDE8] text-[#6B6B68] hover:border-[#D9D9D4] hover:text-coal"
+            >
+              <Icon name="bell" size={16} />
+              {nav.openTasks > 0 && <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-lime ring-2 ring-white" />}
+            </Link>
+            <ProfileMenu user={nav.user} />
           </header>
           <div className="flex min-w-0 flex-1 flex-col gap-3.5 px-1 pb-2">{children}</div>
         </div>

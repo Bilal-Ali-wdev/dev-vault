@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, TopBar } from "@/components/page-header";
+import { EmptyState } from "@/components/page-header";
 import { Dot } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { PRIORITY_PILL, TASK_COLUMNS } from "@/lib/catalog";
@@ -23,10 +23,8 @@ export default async function MyTasksPage() {
 
   return (
     <>
-      <TopBar icon="checkbox" title={<span className="font-semibold">My tasks</span>}>
-        <span className="text-xs text-muted">{tasks.length} open across all projects</span>
-      </TopBar>
       <main className="mx-auto flex w-full max-w-[960px] flex-col gap-[18px] px-6 pt-7 pb-10 max-sm:px-4">
+        <p className="m-0 px-1 text-[13px] text-muted">{tasks.length} open across all projects, sorted by priority and due date.</p>
         {tasks.length === 0 ? (
           <EmptyState icon="checkbox" title="No open tasks">
             Tasks you add to any project&apos;s board show up here, sorted by priority and due date.

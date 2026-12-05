@@ -75,6 +75,61 @@
   --animate-marquee: dv-marquee 40s linear infinite;
   --animate-select-in: dv-select-in 0.12s ease-out;
 
+  /* Landing "How it works" stepper */
+  --animate-step-card: dv-step-card 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-step-in: dv-step-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-step-progress: dv-step-progress linear both;
+  --animate-scan: dv-scan 2.4s ease-in-out infinite;
+  --animate-grow: dv-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both;
+
+  @keyframes dv-step-card {
+    from {
+      opacity: 0;
+      transform: translateY(18px) rotate(-3deg) scale(0.96);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-2deg);
+      filter: none;
+    }
+  }
+  @keyframes dv-step-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes dv-step-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes dv-scan {
+    0%,
+    100% {
+      transform: translateY(-100%);
+    }
+    50% {
+      transform: translateY(400%);
+    }
+  }
+  @keyframes dv-grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
   /* Custom <Select> menu opening */
   @keyframes dv-select-in {
     from {
@@ -263,4 +318,65 @@ html {
 
 @utility btn-lime {
   @apply btn bg-lime text-coal shadow-[0_8px_20px_-10px_rgba(120,160,0,.7)] hover:bg-[#c6ef2f] hover:text-coal disabled:shadow-none;
+}
+
+/* Popups (Modal / Drawer) */
+@keyframes dv-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dv-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes dv-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog,
+  dialog::backdrop,
+  [role="dialog"] {
+    animation: none !important;
+  }
+}
+
+/* Browser autofill (Chrome/Edge/Safari) paints filled fields light blue. Keep our own look instead:
+   an inset shadow covers the UA background; the long transition stops it flashing back.
+   Set --autofill-bg on a field that isn't on white. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-ink);
+  caret-color: var(--color-ink);
+  -webkit-box-shadow: inset 0 0 0 1000px var(--autofill-bg, #ffffff);
+  box-shadow: inset 0 0 0 1000px var(--autofill-bg, #ffffff);
+  transition: background-color 9999s ease-out 0s;
+}
+/* Standalone .input fields draw their focus ring with box-shadow too: keep both. */
+input.input:-webkit-autofill:focus {
+  -webkit-box-shadow:
+    0 0 0 3px var(--color-brand-50),
+    inset 0 0 0 1000px var(--autofill-bg, #ffffff);
+  box-shadow:
+    0 0 0 3px var(--color-brand-50),
+    inset 0 0 0 1000px var(--autofill-bg, #ffffff);
 }

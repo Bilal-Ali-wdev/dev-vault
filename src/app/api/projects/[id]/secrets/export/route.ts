@@ -18,6 +18,6 @@ export const POST = handler<Ctx>(async (req, ctx) => {
   const secrets = await Secret.find({ projectId: p._id, environment }).sort({ key: 1 }).lean<ISecret[]>();
   const lines = [`# ${p.name} · ${environment} · exported ${new Date().toISOString()}`];
   for (const s of secrets) lines.push(`${s.key}=${s.valueEnc ? quote(decrypt(s.valueEnc)) : ""}`);
-  await audit(a.user._id, p._id, "Exported", environment[0].toUpperCase() + environment.slice(1), "confirmed with MFA");
+  await audit(a.user._id, p._id, "Exported", environment[0].toUpperCase() + environment.slice(1), a.user.mfa.enabled ? "confirmed with MFA" : "confirmed with password");
   return ok({ filename: `.env.${environment}`, content: lines.join("\n") + "\n" }, { headers: { "Cache-Control": "no-store" } });
 });

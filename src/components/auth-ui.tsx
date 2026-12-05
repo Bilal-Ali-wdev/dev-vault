@@ -44,6 +44,23 @@ export function IconInput({
   );
 }
 
+const STRENGTH_BAR = ["bg-line", "bg-danger-500", "bg-orange", "bg-brand-500", "bg-success-500"];
+const STRENGTH_LABEL = ["", "Weak", "Fair", "Good", "Strong"];
+
+/** 4-segment strength bar; `score` is 0–4 (see passwordScore). */
+export function PasswordStrength({ password, score }: { password: string; score: number }) {
+  return (
+    <div className="mt-1.5 flex items-center gap-3" aria-hidden="true">
+      <div className="grid flex-1 grid-cols-4 gap-1.5">
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className={cn("h-1 rounded-full transition-colors", i < score ? STRENGTH_BAR[score] : "bg-line")} />
+        ))}
+      </div>
+      <span className="w-12 text-right text-xs font-semibold text-ink-3">{password ? STRENGTH_LABEL[score] || "Weak" : ""}</span>
+    </div>
+  );
+}
+
 export function RevealButton({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
   return (
     <button

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Icon } from "./icons";
 import { cn } from "@/lib/format";
 
@@ -25,8 +25,29 @@ export async function api<T = unknown>(url: string, init?: RequestInit & { json?
   return data as T;
 }
 
-export function Modal({ open, onClose, title, children, footer, width = 520 }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; footer?: React.ReactNode; width?: number }) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  footer,
+  width = 520,
+  icon,
+  description,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children?: React.ReactNode;
+  footer?: React.ReactNode;
+  width?: number;
+  /** Optional icon tile shown next to the title (e.g. confirmation dialogs). */
+  icon?: React.ReactNode;
+  /** Optional line under the title. */
+  description?: React.ReactNode;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -38,19 +59,31 @@ export function Modal({ open, onClose, title, children, footer, width = 520 }: {
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-auto max-h-[90vh] w-[calc(100%-32px)] rounded-2xl border border-line bg-white p-0 text-ink shadow-[0_24px_60px_rgba(15,23,42,.2)] backdrop:bg-[rgba(15,23,42,.35)]"
+      aria-labelledby={titleId}
+      className="m-auto max-h-[90vh] w-[calc(100%-32px)] overflow-hidden rounded-[22px] border border-[#ecece8] bg-white p-0 text-ink shadow-[0_30px_80px_-20px_rgba(17,17,17,.45)] backdrop:bg-coal/45 backdrop:backdrop-blur-[3px] open:animate-[dv-pop_.2s_cubic-bezier(.2,.8,.2,1)] backdrop:animate-[dv-fade_.2s_ease-out]"
       style={{ maxWidth: width }}
     >
       {open && (
         <div className="flex max-h-[90vh] flex-col">
-          <div className="flex items-center gap-2.5 border-b border-line-soft px-[22px] py-4">
-            <h2 className="m-0 flex-1 text-[17px] font-bold">{title}</h2>
-            <button type="button" onClick={onClose} aria-label="Close" className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-chip text-ink-2">
-              <Icon name="x" size={14} strokeWidth={2.4} />
+          <div className="flex items-start gap-3.5 px-6 pt-6 pb-1">
+            {icon && <span className="flex h-11 w-11 flex-none items-center justify-center rounded-[14px] bg-lime text-coal">{icon}</span>}
+            <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.5">
+              <h2 id={titleId} className="m-0 font-display text-[19px] leading-snug font-extrabold tracking-[-0.02em] text-coal">
+                {title}
+              </h2>
+              {description && <p className="m-0 text-[13.5px] leading-relaxed text-muted">{description}</p>}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="-mt-1 -mr-1.5 inline-flex h-8 w-8 flex-none items-center justify-center rounded-full text-[#8A8A86] transition hover:bg-paper hover:text-coal"
+            >
+              <Icon name="x" size={15} strokeWidth={2.4} />
             </button>
           </div>
-          <div className="flex flex-col gap-4 overflow-y-auto px-[22px] py-5">{children}</div>
-          {footer && <div className="flex flex-wrap justify-end gap-2.5 border-t border-line-soft px-[22px] py-4">{footer}</div>}
+          {children ? <div className="flex flex-col gap-4 overflow-y-auto px-6 pt-4 pb-6">{children}</div> : <div className="h-5" />}
+          {footer && <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#f0f0ec] bg-[#fafaf8] px-6 py-4">{footer}</div>}
         </div>
       )}
     </dialog>
@@ -66,16 +99,22 @@ export function Drawer({ open, onClose, title, children, footer }: { open: boole
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-[rgba(15,23,42,.35)]" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()} className="flex h-full w-[460px] max-w-full flex-col bg-white shadow-[-20px_0_40px_rgba(15,23,42,.15)]">
-        <div className="flex items-center gap-2.5 border-b border-line-soft px-[22px] py-[18px]">
-          <h2 className="m-0 flex-1 text-[17px] font-bold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-chip text-ink-2">
-            <Icon name="x" size={14} strokeWidth={2.4} />
+    <div className="fixed inset-0 z-50 flex animate-[dv-fade_.2s_ease-out] justify-end bg-coal/45 backdrop-blur-[3px]" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(e) => e.stopPropagation()}
+        className="m-2 flex w-[460px] max-w-[calc(100%-16px)] animate-[dv-slide-in_.25s_cubic-bezier(.2,.8,.2,1)] flex-col overflow-hidden rounded-[22px] bg-white shadow-[0_30px_80px_-20px_rgba(17,17,17,.45)]"
+      >
+        <div className="flex items-center gap-2.5 px-6 pt-6 pb-4">
+          <h2 className="m-0 flex-1 font-display text-[19px] font-extrabold tracking-[-0.02em] text-coal">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#8A8A86] transition hover:bg-paper hover:text-coal">
+            <Icon name="x" size={15} strokeWidth={2.4} />
           </button>
         </div>
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-[22px] py-5">{children}</div>
-        {footer && <div className="flex justify-end gap-2.5 border-t border-line-soft px-[22px] py-4">{footer}</div>}
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pb-6">{children}</div>
+        {footer && <div className="flex justify-end gap-2.5 border-t border-[#f0f0ec] bg-[#fafaf8] px-6 py-4">{footer}</div>}
       </div>
     </div>
   );
@@ -115,7 +154,6 @@ export function Dot({ color, size = 10, radius = 3 }: { color: string; size?: nu
 export function CodeInput({ value, onChange, autoFocus, label = "Digit", invalid, describedBy }: { value: string; onChange: (v: string) => void; autoFocus?: boolean; label?: string; invalid?: boolean; describedBy?: string }) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const digits = Array.from({ length: 6 }, (_, i) => value[i] ?? "");
-  const firstEmpty = digits.findIndex((d) => !d);
   const set = (i: number, raw: string) => {
     const clean = raw.replace(/\D/g, "");
     if (clean.length > 1) {
@@ -131,10 +169,9 @@ export function CodeInput({ value, onChange, autoFocus, label = "Digit", invalid
     if (clean && i < 5) refs.current[i + 1]?.focus();
   };
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2.5 max-[420px]:gap-1.5">
       {digits.map((d, i) => (
         <span key={i} className="contents">
-          {i === 3 && <span aria-hidden="true" className="h-0.5 w-2.5 bg-[#CBD2DA]" />}
           <input
             ref={(el) => {
               refs.current[i] = el;
@@ -154,15 +191,13 @@ export function CodeInput({ value, onChange, autoFocus, label = "Digit", invalid
               e.preventDefault();
               set(i, e.clipboardData.getData("text"));
             }}
+            onFocus={(e) => e.target.select()}
             className={cn(
-              "h-[58px] w-[52px] min-w-0 rounded-[10px] text-center font-mono text-2xl font-semibold text-ink outline-none max-[420px]:h-12 max-[420px]:w-10",
+              // Filled grey tiles; the focused tile turns white with a dark outline (caret visible).
+              "h-14 w-14 min-w-0 rounded-[14px] border-2 text-center font-display text-[22px] font-semibold text-[#111] caret-[#111] transition outline-none focus-visible:outline-none max-[420px]:h-12 max-[420px]:w-11",
               invalid
-                ? "border border-danger-500 bg-danger-50/40 focus:border-2 focus:shadow-[0_0_0_3px_var(--color-danger-50)]"
-                : i === firstEmpty
-                  ? "border-2 border-brand-500 shadow-[0_0_0_3px_var(--color-brand-50)]"
-                  : d
-                    ? "border border-brand-500"
-                    : "border border-field"
+                ? "border-danger-500/60 bg-danger-50 focus:border-danger-500 focus:bg-white"
+                : "border-transparent bg-[#f1f2ee] hover:bg-[#e9eae5] focus:border-[#111] focus:bg-white"
             )}
           />
         </span>

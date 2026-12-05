@@ -6,13 +6,12 @@ import { cn } from "@/lib/format";
 const STEPS = [
   ["Create account", "Name, email and a strong password"],
   ["Verify email", "6-digit code sent to your inbox"],
-  ["Connect a database", "Optional — Supabase, MongoDB or Postgres"],
-  ["Set up authenticator", "TOTP app plus recovery codes"],
+  ["Choose a database", "DevVault's, or your own Supabase, MongoDB or Postgres"],
 ];
 
 const TRUST = [
   [LockKeyhole, "AES-256-GCM"],
-  [Fingerprint, "TOTP MFA"],
+  [Fingerprint, "Verified email sign-up"],
   [Sparkles, "Secrets never sent to AI"],
 ] as const;
 
@@ -39,7 +38,7 @@ function VaultPreview() {
           ))}
           <div className="mt-1 flex items-center gap-2 rounded-lg border border-mint/25 bg-mint/10 px-3 py-2.5 text-[12px] text-mint">
             <ShieldCheck size={14} />
-            Reveal requires a fresh MFA check
+            Revealing a secret asks you to confirm it&apos;s you
           </div>
         </div>
       </div>
@@ -107,7 +106,7 @@ export function OnboardingShell({ current, children, maxWidth = 620 }: { current
               </h2>
               <p className="m-0 max-w-[400px] text-[15px] leading-relaxed text-[#c9cfbd]">
                 {onboarding
-                  ? "A few quick steps and your workspace is ready. Every account is protected with authenticator-based MFA."
+                  ? "Three quick steps and your workspace is ready. Every secret is encrypted before it's stored."
                   : "Pick up exactly where you left off — sessions, tasks, docs and secrets, all in one encrypted workspace."}
               </p>
             </div>

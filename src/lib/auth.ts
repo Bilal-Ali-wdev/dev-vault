@@ -9,7 +9,7 @@ import { decrypt, normalizeRecovery, sha256 } from "./crypto";
 
 export const SESSION_COOKIE = "dv_session";
 const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
-/** How long a fresh MFA check unlocks sensitive vault actions. */
+/** How long a fresh re-auth (MFA code, or password when MFA is off) unlocks sensitive vault actions. */
 export const REAUTH_WINDOW_MS = 15 * 60 * 1000;
 
 export type SessionPayload = { uid: string; mfaPassed: boolean; mfaAt?: number };
@@ -44,6 +44,8 @@ export async function readSession(): Promise<SessionPayload | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secret());
+    // Other tokens (e.g. password-reset) share the signing key; never accept them as a session.
+    if (payload.aud !== undefined || payload.purpose !== undefined) return null;
     if (typeof payload.uid !== "string") return null;
     return { uid: payload.uid, mfaPassed: !!payload.mfaPassed, mfaAt: typeof payload.mfaAt === "number" ? payload.mfaAt : undefined };
   } catch {
@@ -68,9 +70,11 @@ export function nextStep(a: AuthState): string | null {
     // The admin is provisioned by script: no email verification, database or MFA onboarding.
     return a.user.mfa.enabled && !a.session.mfaPassed ? "/login/mfa" : null;
   }
+  // Onboarding is: create account → verify email → choose database. MFA is optional;
+  // accounts that already have it on still confirm a code at login.
   if (a.user.mfa.enabled && !a.session.mfaPassed) return "/login/mfa";
   if (!a.user.emailVerified) return "/verify-email";
-  if (!a.user.mfa.enabled) return a.user.onboarding.databaseDone ? "/onboarding/mfa" : "/onboarding/database";
+  if (!a.user.onboarding.databaseDone) return "/onboarding/database";
   return null;
 }
 

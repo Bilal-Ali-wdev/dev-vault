@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, LockKeyhole, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
 import { AuthHeading, emailError, FieldError, FormError, friendlyMessage, IconInput, RevealButton } from "@/components/auth-ui";
 import { api, type ApiError, Spinner } from "@/components/ui";
 
@@ -86,9 +86,14 @@ export function LoginForm() {
           <FieldError id="email-error">{eEmail}</FieldError>
         </div>
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="pw" className="label">
-            Password
-          </label>
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="pw" className="label">
+              Password
+            </label>
+            <Link href="/forgot-password" className="text-[13px] font-semibold">
+              Forgot password?
+            </Link>
+          </div>
           <IconInput
             icon={LockKeyhole}
             id="pw"
@@ -108,13 +113,9 @@ export function LoginForm() {
         <FormError>{formError}</FormError>
         <button type="submit" disabled={busy} className="btn-lime h-11 rounded-[10px] text-[14.5px]">
           {busy ? <Spinner /> : null}
-          {busy ? "Signing in…" : "Continue"}
+          {busy ? "Signing in…" : "Log in"}
           {!busy && <ArrowRight size={16} strokeWidth={2.2} />}
         </button>
-        <div className="flex items-center gap-2.5 rounded-[10px] border border-line-soft bg-canvas px-3.5 py-3 text-[12.5px] leading-normal text-ink-3">
-          <ShieldCheck size={16} className="flex-none text-brand" />
-          You&apos;ll confirm it&apos;s you with your authenticator app next.
-        </div>
       </div>
 
       <p className="m-0 text-center text-[13.5px] text-muted">

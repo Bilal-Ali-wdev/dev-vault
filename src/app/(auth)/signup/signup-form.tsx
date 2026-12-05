@@ -4,30 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight, LockKeyhole, Mail, UserRound } from "lucide-react";
-import { AuthHeading, emailError, FieldError, FormError, friendlyMessage, IconInput, RevealButton } from "@/components/auth-ui";
+import { AuthHeading, emailError, FieldError, FormError, friendlyMessage, IconInput, PasswordStrength, RevealButton } from "@/components/auth-ui";
 import { api, type ApiError, Spinner } from "@/components/ui";
 import { cn } from "@/lib/format";
-
-// Mirrors the server-side rules in /api/auth/signup.
-const MIN_PASSWORD = 8;
-const RULES: [string, (pw: string) => boolean][] = [
-  [`${MIN_PASSWORD}+ characters`, (p) => p.length >= MIN_PASSWORD],
-  ["an uppercase letter", (p) => /[A-Z]/.test(p)],
-  ["a number", (p) => /[0-9]/.test(p)],
-  ["a symbol", (p) => /[^A-Za-z0-9]/.test(p)],
-];
-
-function passwordError(pw: string) {
-  if (!pw) return "Create a password.";
-  if (pw.length < MIN_PASSWORD) return `Password must be at least ${MIN_PASSWORD} characters.`;
-  const missing = RULES.slice(1).filter(([, t]) => !t(pw)).map(([label]) => label);
-  if (!missing.length) return undefined;
-  const list = missing.length > 1 ? `${missing.slice(0, -1).join(", ")} and ${missing.at(-1)}` : missing[0];
-  return `Add ${list} to make your password stronger.`;
-}
-
-const BAR = ["bg-line", "bg-danger-500", "bg-orange", "bg-brand-500", "bg-success-500"];
-const LABEL = ["", "Weak", "Fair", "Good", "Strong"];
+import { MIN_PASSWORD, passwordError, passwordScore } from "@/lib/password";
 
 type Values = { name: string; email: string; password: string; confirm: string; accept: boolean };
 type Field = keyof Values;
@@ -60,7 +40,7 @@ export function SignupForm() {
   const [server, setServer] = useState<Errors>({});
   const [formError, setFormError] = useState("");
 
-  const score = RULES.filter(([, test]) => test(f.password)).length;
+  const score = passwordScore(f.password);
   const client = validate(f);
   const errorFor = (k: Field) => server[k] || (submitted || touched[k] ? client[k] : undefined);
   const e = { name: errorFor("name"), email: errorFor("email"), password: errorFor("password"), confirm: errorFor("confirm"), accept: errorFor("accept") };
@@ -168,14 +148,7 @@ export function SignupForm() {
             onBlur={blur("password")}
             trailing={<RevealButton shown={show} onToggle={() => setShow(!show)} />}
           />
-          <div className="mt-1.5 flex items-center gap-3" aria-hidden="true">
-            <div className="grid flex-1 grid-cols-4 gap-1.5">
-              {[0, 1, 2, 3].map((i) => (
-                <span key={i} className={cn("h-1 rounded-full transition-colors", i < score ? BAR[score] : "bg-line")} />
-              ))}
-            </div>
-            <span className="w-12 text-right text-xs font-semibold text-ink-3">{f.password ? LABEL[score] || "Weak" : ""}</span>
-          </div>
+          <PasswordStrength password={f.password} score={score} />
           <FieldError id="pw-error">{e.password}</FieldError>
         </div>
 

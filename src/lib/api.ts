@@ -68,7 +68,9 @@ export async function apiUser(): Promise<AuthState> {
 
 export function requireRecentMfa(a: AuthState) {
   if (!a.session.mfaAt || Date.now() - a.session.mfaAt > REAUTH_WINDOW_MS) {
-    throw new HttpError(403, "Confirm with your authenticator to continue", "mfa_required");
+    // Accounts with MFA confirm with a code; the rest re-enter their password (see /api/auth/reauth).
+    if (a.user.mfa.enabled) throw new HttpError(403, "Confirm with your authenticator to continue", "mfa_required");
+    throw new HttpError(403, "Confirm your password to continue", "password_required");
   }
 }
 

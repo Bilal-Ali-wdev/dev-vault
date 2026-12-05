@@ -4,24 +4,59 @@ import { Suspense } from "react";
 import { Icon, type IconName } from "@/components/icons";
 import { EmptyState } from "@/components/page-header";
 import { StartSessionButton } from "@/components/session-modals";
+import { scaleSpark, Spark } from "@/components/charts";
 import { Dot } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { PRIORITY_PILL } from "@/lib/catalog";
 import { byPriorityThenDue, plain, progressOf } from "@/lib/data";
-import { cn, daysAgo, daysSince, dueLabel, duration, greeting, plural, relativeDay, shortDate, timeOfDay } from "@/lib/format";
+import { cn, daysAgo, dueLabel, duration, plural, relativeDay, shortDate, timeOfDay } from "@/lib/format";
 import { recentCommits } from "@/lib/github";
-import { Project, Task, WorkSession, type IProject, type ITask, type IWorkSession } from "@/lib/models";
+import { Project, Secret, Task, WorkSession, type IProject, type ITask, type IWorkSession } from "@/lib/models";
 import { ProjectsTable, type ProjectRow } from "./projects-table";
 import { ResumeSuggestion } from "./resume-suggestion";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
+const DAY = 86_400_000;
+const WEEK = 7 * DAY;
+const SPARK_WEEKS = 10;
+
+type Kpi = { label: string; value: string; delta: string; color: string; bg: string; fg: string; points: number[]; href?: string; hint: string };
+
+function startOfDay(d: Date) {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x;
+}
+
+/** Milliseconds of finished sessions that started inside each [start, start + width) window. */
+function bucketSessions(sessions: Pick<IWorkSession, "startedAt" | "endedAt">[], starts: number[], width: number) {
+  const out = starts.map(() => 0);
+  for (const s of sessions) {
+    if (!s.endedAt) continue;
+    const t = new Date(s.startedAt).getTime();
+    const i = starts.findIndex((st) => t >= st && t < st + width);
+    if (i >= 0) out[i] += new Date(s.endedAt).getTime() - t;
+  }
+  return out;
+}
+
 export default async function DashboardPage() {
   const { user } = await requireUser();
-  const [projects, tasks, sessions] = await Promise.all([
+  const now = new Date();
+  const today = startOfDay(now).getTime();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const chartFrom = new Date(Math.min(today + DAY - SPARK_WEEKS * WEEK, lastMonthStart.getTime()));
+
+  const [projects, tasks, sessions, timed, secrets] = await Promise.all([
     Project.find({ userId: user._id }).sort({ lastWorkedAt: -1, updatedAt: -1 }).lean<IProject[]>(),
     Task.find({ userId: user._id }).lean<ITask[]>(),
     WorkSession.find({ userId: user._id }).sort({ startedAt: -1 }).limit(30).lean<IWorkSession[]>(),
+    WorkSession.find({ userId: user._id, startedAt: { $gte: chartFrom }, endedAt: { $ne: null } })
+      .select("startedAt endedAt")
+      .lean<Pick<IWorkSession, "startedAt" | "endedAt">[]>(),
+    Secret.find({ userId: user._id }).select("createdAt valueEnc").lean<{ createdAt: Date; valueEnc: string | null }[]>(),
   ]);
   const byProject = new Map(projects.map((p) => [String(p._id), p]));
   const tasksOf = (id: string) => tasks.filter((t) => String(t.projectId) === id);
@@ -29,7 +64,6 @@ export default async function DashboardPage() {
   const active = projects.filter((p) => p.status === "Active");
   const paused = projects.filter((p) => p.status === "Paused" || p.status === "On Hold");
   const completed = projects.filter((p) => p.status === "Completed");
-  const monthAgo = daysAgo(30);
   const weekAgo = daysAgo(7);
   const running = sessions.find((s) => !s.endedAt);
 
@@ -62,71 +96,133 @@ export default async function DashboardPage() {
   const pending = open.sort(byPriorityThenDue).slice(0, 5);
   const repoUrls = projects.filter((p) => p.repoUrl).slice(0, 3).map((p) => p.repoUrl);
   const recent = sessions.filter((s) => s.endedAt).slice(0, 4);
-  const oldestPaused = paused.reduce((m, p) => Math.max(m, daysSince(p.lastWorkedAt ?? p.updatedAt)), 0);
 
-  const stats: { label: string; value: number; note: string; icon: IconName; hero?: boolean }[] = [
-    { label: "Active", value: active.length, note: `${active.filter((p) => p.lastWorkedAt && new Date(p.lastWorkedAt).getTime() > weekAgo).length} worked on this week`, icon: "play", hero: true },
-    { label: "Total projects", value: projects.length, note: `${projects.filter((p) => new Date(p.createdAt).getTime() > monthAgo).length} added this month`, icon: "folder" },
-    { label: "Paused", value: paused.length, note: paused.length ? `Oldest paused ${oldestPaused} days` : "Nothing on hold", icon: "clock" },
-    { label: "Completed", value: completed.length, note: completed.length ? `Last shipped ${shortDate(completed[0].updatedAt)}` : "Ship your first one", icon: "flag" },
+  // KPI cards — same layout as the landing-page preview: value, delta badge, 10-week sparkline.
+  const sparkWeeks = Array.from({ length: SPARK_WEEKS }, (_, i) => today + DAY - (SPARK_WEEKS - i) * WEEK);
+  const weekEnds = sparkWeeks.map((s) => s + WEEK);
+  const countBy = (times: number[]) => weekEnds.map((end) => times.filter((t) => t < end).length);
+  const perWeek = (times: number[]) => sparkWeeks.map((st) => times.filter((t) => t >= st && t < st + WEEK).length);
+
+  const spent = (from: number, to: number) =>
+    timed.reduce((sum, s) => {
+      const t = new Date(s.startedAt).getTime();
+      return t >= from && t < to ? sum + (new Date(s.endedAt!).getTime() - t) : sum;
+    }, 0);
+  const thisMonth = spent(monthStart.getTime(), Infinity);
+  const lastMonth = spent(lastMonthStart.getTime(), monthStart.getTime());
+  const monthDelta = lastMonth ? Math.round(((thisMonth - lastMonth) / lastMonth) * 100) : null;
+
+  const projectTimes = projects.map((p) => new Date(p.createdAt).getTime());
+  const doneTimes = tasks.filter((t) => t.completedAt).map((t) => new Date(t.completedAt!).getTime());
+  const secretTimes = secrets.map((s) => new Date(s.createdAt).getTime());
+  const filledSecrets = secrets.filter((s) => s.valueEnc).length;
+
+  const kpis: Kpi[] = [
+    {
+      label: "Active projects",
+      value: String(active.length),
+      delta: `+${projectTimes.filter((t) => t > weekAgo).length}`,
+      color: "#22C55E", bg: "#E3F8EA", fg: "#15803D",
+      points: countBy(projectTimes),
+      href: "#projects-h",
+      hint: `${plural(projects.length, "project")} in total · ${paused.length} paused · ${completed.length} shipped`,
+    },
+    {
+      label: "Hours this month",
+      value: duration(thisMonth),
+      delta: monthDelta === null ? (thisMonth ? "new" : "—") : `${monthDelta >= 0 ? "+" : ""}${monthDelta}%`,
+      color: "#EC4899", bg: "#FDE7F3", fg: "#BE185D",
+      points: bucketSessions(timed, sparkWeeks, WEEK),
+      href: focus ? `/projects/${focusId}/sessions` : undefined,
+      hint: `vs ${duration(lastMonth)} last month`,
+    },
+    {
+      label: "Open tasks",
+      value: String(open.length),
+      delta: `${doneTimes.filter((t) => t > weekAgo).length} done`,
+      color: "#8B3DFF", bg: "#EFE7FF", fg: "#6B21D8",
+      points: perWeek(doneTimes),
+      href: "/tasks",
+      hint: "Completed per week",
+    },
+    {
+      label: "Secrets encrypted",
+      value: secrets.length ? `${filledSecrets} / ${secrets.length}` : "0",
+      delta: secrets.length ? `${Math.round((filledSecrets / secrets.length) * 100)}%` : "—",
+      color: "#F59E0B", bg: "#FEF3DC", fg: "#B45309",
+      points: countBy(secretTimes),
+      href: focus ? `/projects/${focusId}/vault` : undefined,
+      hint: "AES-256 at rest",
+    },
   ];
+
   const first = user.name.split(" ")[0];
 
   return (
     <>
       <main className="mx-auto flex w-full max-w-[1240px] flex-col gap-3.5 px-6 pb-10 max-sm:px-4">
-        {/* Hero */}
-        <section className="relative overflow-hidden rounded-[20px] bg-coal px-7 py-7 text-white max-sm:px-5 max-sm:py-6">
-          <div aria-hidden="true" className="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full bg-lime/25 blur-[90px]" />
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,.07)_1px,transparent_1px)] [background-size:18px_18px] [mask-image:linear-gradient(to_left,black,transparent_70%)]" />
-          <div className="relative flex flex-wrap items-end justify-between gap-6">
-            <div className="flex max-w-[640px] min-w-0 flex-col gap-2">
-              <span className="inline-flex items-center gap-2 self-start rounded-full bg-white/8 px-3 py-1 text-xs font-medium text-white/75 ring-1 ring-white/10">
-                <span className="h-1.5 w-1.5 rounded-full bg-lime" />
-                {running ? `Session running · ${byProject.get(String(running.projectId))?.name ?? "project"}` : "All changes synced"}
-              </span>
-              <h1 className="m-0 font-display text-[clamp(26px,3.2vw,36px)] leading-tight font-bold tracking-[-0.03em]">
-                {greeting()}, <span className="text-lime">{first}</span>
-              </h1>
-              <p className="m-0 text-[15px] leading-relaxed text-white/65">
-                {projects.length ? `You have ${plural(active.length, "active project")} and ${plural(open.length, "open task")}. Here's where you left off.` : "Create a project to start tracking tasks, sessions and secrets."}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <StartSessionButton
-                projects={projects.map((p) => ({ id: String(p._id), name: p.name }))}
-                disabled={!!running || !projects.length}
-                className="btn h-10 border border-white/15 bg-white/8 px-4 text-white hover:bg-white/15 hover:text-white"
-              />
-              {focus ? (
-                <Link href={`/projects/${focusId}`} className="btn-primary h-10 px-4">
-                  Resume {focus.name}
-                  <Icon name="arrowRight" size={15} />
-                </Link>
-              ) : (
-                <Link href="/projects/new" className="btn-primary h-10 px-4">
-                  <Icon name="plus" size={15} strokeWidth={2.4} />
-                  Create a project
-                </Link>
-              )}
-            </div>
-          </div>
-        </section>
-
-        <div className="grid grid-cols-4 gap-3.5 max-lg:grid-cols-2 max-sm:grid-cols-1">
-          {stats.map((s) => (
-            <div key={s.label} className={cn("flex min-w-0 flex-col gap-3 rounded-2xl border px-[18px] py-4", s.hero ? "border-lime bg-lime text-coal" : "border-line bg-white")}>
-              <div className="flex items-center justify-between">
-                <span className={cn("text-[13px] font-semibold", s.hero ? "text-coal/70" : "text-muted")}>{s.label}</span>
-                <span className={cn("flex h-7 w-7 items-center justify-center rounded-lg", s.hero ? "bg-coal text-lime" : "bg-chip text-ink-2")}>
-                  <Icon name={s.icon} size={14} />
+        <div className="flex flex-wrap items-end justify-between gap-4 pt-1">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="m-0 font-display text-[26px] leading-tight font-semibold tracking-[-0.03em]">
+              Welcome back, {first} <span aria-hidden="true">👋</span>
+            </h1>
+            <p className="m-0 flex flex-wrap items-center gap-x-2 text-[13px] text-[#6B6B68]">
+              {running && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-coal px-2.5 py-0.5 text-[11px] font-medium text-white">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime" />
+                  Session running · {byProject.get(String(running.projectId))?.name ?? "project"}
                 </span>
-              </div>
-              <span className="font-display text-[32px] leading-none font-bold tracking-[-0.03em]">{s.value}</span>
-              <span className={cn("text-xs", s.hero ? "text-coal/70" : "text-muted")}>{s.note}</span>
-            </div>
-          ))}
+              )}
+              {projects.length ? `You have ${plural(active.length, "active project")} and ${plural(open.length, "open task")}. Here's where you left off.` : "Create a project to start tracking tasks, sessions and secrets."}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <StartSessionButton projects={projects.map((p) => ({ id: String(p._id), name: p.name }))} disabled={!!running || !projects.length} className="btn-secondary h-10 rounded-full px-4" />
+            {focus ? (
+              <Link href={`/projects/${focusId}`} className="btn-primary h-10 rounded-full px-4">
+                Resume {focus.name}
+                <Icon name="arrowRight" size={15} />
+              </Link>
+            ) : (
+              <Link href="/projects/new" className="btn-primary h-10 rounded-full px-4">
+                <Icon name="plus" size={15} strokeWidth={2.4} />
+                Create a project
+              </Link>
+            )}
+          </div>
         </div>
+
+        <div className="grid grid-cols-4 gap-2.5 max-xl:grid-cols-2 max-sm:grid-cols-1">
+          {kpis.map((k) => {
+            const body = (
+              <>
+                <div className="flex items-center justify-between text-[12px] text-[#6B6B68]">
+                  <span>{k.label}</span>
+                  {k.href && <Icon name="external" size={12} className="opacity-60 transition-opacity group-hover:opacity-100" />}
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="font-display text-[26px] font-semibold tracking-[-0.03em] text-coal">{k.value}</span>
+                  <span className="rounded-full px-1.5 py-px text-[10px] font-semibold" style={{ background: k.bg, color: k.fg }}>
+                    {k.delta}
+                  </span>
+                </div>
+                <Spark points={scaleSpark(k.points)} color={k.color} />
+                <span className="truncate text-[11px] text-[#8A8A86]">{k.hint}</span>
+              </>
+            );
+            const cls = "group flex min-w-0 flex-col gap-1.5 rounded-[14px] border border-[#EDEDE8] bg-white p-3.5";
+            return k.href ? (
+              <Link key={k.label} href={k.href} className={cn(cls, "text-coal transition-shadow hover:text-coal hover:shadow-[0_8px_24px_-12px_rgba(17,17,17,.18)]")}>
+                {body}
+              </Link>
+            ) : (
+              <div key={k.label} className={cls}>
+                {body}
+              </div>
+            );
+          })}
+        </div>
+
 
         {!projects.length ? (
           <EmptyState

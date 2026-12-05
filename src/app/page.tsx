@@ -1,10 +1,11 @@
-import Image from "next/image";
 import Link from "next/link";
 import { Boxes, Fingerprint, LockKeyhole, ShieldCheck, type LucideIcon } from "lucide-react";
+import { BeforeAfter } from "@/components/before-after";
 import { BrandLogo, type BrandName } from "@/components/brand-logos";
 import { Spark } from "@/components/charts";
 import { FeatureArt, type FeatureArtName } from "@/components/feature-art";
-import { Logo } from "@/components/logo";
+import { HowItWorks } from "@/components/how-it-works";
+import { Logo, LogoMark, Wordmark } from "@/components/logo";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { Icon, type IconName } from "@/components/icons";
 
@@ -23,12 +24,6 @@ const FEATURES: { title: string; body: string; art: FeatureArtName; tag: [string
   { title: "Services & Accounts", art: "services", body: "Record which login owns every third-party service, so you never wonder which Gmail you used.", tag: ["#111111", "#D4F94C", "3 ACCOUNTS"], rows: [["Supabase", "ada.dev@…"], ["Stripe", "billing@…"], ["Google Cloud", "ops.acme@…"]] },
 ];
 
-const STEPS = [
-  ["Create your account", "Sign up and verify your email with a one-time 6-digit code."],
-  ["Secure it with MFA", "Scan a QR code with any authenticator app and save your recovery codes."],
-  ["Bring in your projects", "Add services, env variables, docs and tasks. Link GitHub if you like."],
-  ["Ask where you left off", "Log sessions as you work. Resume My Work and the AI handle the remembering."],
-];
 
 const AI_POINTS = [
   "Answers cite the sessions, tasks, docs and commits they came from",
@@ -50,48 +45,6 @@ const SECURITY: [LucideIcon, string, string][] = [
   [ShieldCheck, "MFA for everyone", "TOTP plus hashed, single-use recovery codes."],
   [Boxes, "Tenant isolation", "Every API, search and AI query is scoped to your account."],
   [Fingerprint, "Re-auth on reveal", "Every reveal, copy and export needs fresh MFA and is logged."],
-];
-
-const COMPARE = [
-  ["Where you left off", "Scroll Slack, old commits and your browser history to piece it together.", "See the last session, last finished task, blockers and next step the moment you open the project.", "Resume My Work"],
-  ["Environment secrets", "Hunt for the right .env in a notes app, a DM or an old laptop.", "Every environment in one encrypted, versioned vault — reveal with MFA.", "Environment Vault"],
-  ["Architecture", "Rebuild the system in your head before you dare touch the code.", "Architecture records and docs are one search away, and the AI can explain them.", "Docs + AI Assistant"],
-  ["Known blockers", "Forget last week’s bug and walk straight into it again.", "Issues are logged with each session and surfaced before you start.", "Work Sessions"],
-  ["Repo activity", "Open GitHub in another tab and skim commits to guess what changed.", "Commits sit next to your tasks, synced read-only.", "GitHub Integration"],
-];
-
-// Photos: Unsplash (free licence), stored in /public/personas.
-const PERSONAS = [
-  {
-    title: "Solo developers",
-    body: "Juggle side projects without losing the thread. Pick any one back up after weeks away.",
-    img: "/personas/solo.jpg",
-    alt: "Developer working alone at a desk with code on two monitors",
-    pos: "70% 35%",
-    plan: "Free plan",
-    planStyle: "bg-lime text-coal",
-    tags: ["Side projects", "Resume My Work"],
-  },
-  {
-    title: "Freelancers & agencies",
-    body: "Keep every client’s repos, credentials and decisions separated and audit-ready.",
-    img: "/personas/freelance.jpg",
-    alt: "Freelancer and client high-fiving across a desk after shipping a project",
-    pos: "50% 30%",
-    plan: "Pro",
-    planStyle: "bg-grape text-white",
-    tags: ["Client vaults", "Audit log"],
-  },
-  {
-    title: "Small teams",
-    body: "Share project context and environments with role-based access as your team grows.",
-    img: "/personas/team.jpg",
-    alt: "Small team working together on laptops around a wooden table",
-    pos: "50% 40%",
-    plan: "Business",
-    planStyle: "bg-coal text-white",
-    tags: ["Shared workspace", "Roles"],
-  },
 ];
 
 const PLANS = [
@@ -160,10 +113,13 @@ function HomeLogo({ variant, height = 34 }: { variant: "dark" | "light"; height?
 function SiteHeader() {
   return (
     <header className="sticky top-4 z-50 px-4 max-sm:top-3 max-sm:px-3">
-      <div className="mx-auto flex h-[62px] max-w-[1200px] items-center gap-6 rounded-full bg-coal pr-2 pl-6 shadow-[0_14px_40px_rgba(0,0,0,.18)] max-sm:h-14 max-sm:pl-4">
+      {/* px-2 on both ends: the logo mark and the buttons are the same height (46px, 40px on phones)
+          so each sits 8px from the bar's rounded ends. */}
+      <div className="mx-auto flex h-[62px] max-w-[1200px] items-center gap-6 rounded-full bg-coal px-2 shadow-[0_14px_40px_rgba(0,0,0,.18)] max-sm:h-14">
         <div className="flex-1">
-          <Link href="/" aria-label="DevVault home" className="inline-flex">
-            <Image src="/logos/devvault-logo-light.svg" alt="DevVault" width={227} height={52} priority unoptimized className="h-[52px] w-auto max-sm:h-11" />
+          <Link href="/" aria-label="DevVault home" className="inline-flex items-center gap-3 max-sm:gap-2.5">
+            <LogoMark size={46} label={null} className="max-sm:h-10 max-sm:w-10" />
+            <Wordmark variant="light" height={15} className="max-sm:hidden" />
           </Link>
         </div>
         <nav aria-label="Site" className="flex gap-8 text-[14px] font-medium max-lg:hidden">
@@ -604,151 +560,13 @@ export default function Landing() {
       {/* HOW */}
       <section id="how" className="mx-auto flex max-w-[1240px] flex-col gap-14 px-6 pb-24 max-sm:px-3 max-sm:pb-16">
         <SectionHeading eyebrow="How it works" title="Up and running in" accent="four steps" sub="From sign-up to your first “where did I stop?” in a few minutes." />
-        <div className="flex flex-wrap items-center gap-12">
-          <div aria-hidden="true" className="relative flex flex-[1_1_460px] justify-center overflow-hidden rounded-[32px] bg-lime p-12 max-sm:p-5">
-            <div className="flex w-full max-w-[400px] -rotate-2 flex-col gap-3.5 rounded-[24px] bg-white p-6 text-[13px] shadow-[0_24px_50px_rgba(0,0,0,.12)]">
-              <div className="flex items-center gap-3">
-                <span className={`${jak} flex h-[44px] w-[44px] items-center justify-center rounded-full bg-coal font-bold text-lime`}>SF</span>
-                <div>
-                  <div className="text-[15px] font-semibold">Storefront API</div>
-                  <div className="text-smoke">Next.js · Mongoose · MongoDB</div>
-                </div>
-                <span className="ml-auto rounded-full bg-lime px-2.5 py-1 text-[11px] font-bold">Active</span>
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {[["Progress", "68%"], ["Open tasks", "7"], ["Secrets", "6"]].map(([l, v]) => (
-                  <div key={l} className="rounded-2xl bg-paper p-3">
-                    <div className="text-[11px] text-smoke">{l}</div>
-                    <div className={`${jak} text-[18px] font-semibold`}>{v}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="h-2 overflow-hidden rounded-full bg-grape-50">
-                <div className="h-2 w-[68%] rounded-full bg-grape" />
-              </div>
-              <div className="rounded-2xl bg-paper p-3 leading-normal">
-                <strong>Next step:</strong> store processed webhook IDs before issuing refunds.
-              </div>
-            </div>
-          </div>
-          <ol className="m-0 flex flex-[1_1_420px] list-none flex-col gap-3 p-0">
-            {STEPS.map(([t, d], i) => (
-              <li key={t} className={`${card} flex items-start gap-[18px] rounded-[24px] p-5`}>
-                <span className={`${jak} flex h-[46px] w-[46px] flex-none items-center justify-center rounded-full text-lg font-semibold ${i === 0 ? "bg-lime text-coal" : "bg-coal text-lime"}`}>{i + 1}</span>
-                <div className="flex flex-col gap-1 pt-0.5">
-                  <h3 className={`${jak} m-0 text-[19px] font-semibold tracking-[-0.02em]`}>{t}</h3>
-                  <p className="m-0 text-[15px] leading-relaxed text-smoke">{d}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <HowItWorks />
       </section>
 
       {/* BEFORE / AFTER */}
       <section className="mx-auto flex max-w-[1240px] flex-col gap-12 px-6 pb-24 max-sm:px-3 max-sm:pb-16">
         <SectionHeading eyebrow="The project switch" title="Your day," accent="before and after" sub="Same project, same developer. Very different first hour." />
-        <div className={`${card} overflow-x-auto p-2`}>
-          <div className="grid min-w-[860px] grid-cols-[200px_minmax(0,1fr)_minmax(0,1fr)] overflow-hidden rounded-[22px]">
-            <div className="flex items-center border-b border-black/6 px-6 py-4">
-              <span className="text-xs font-semibold tracking-[.08em] text-smoke uppercase">When you switch back</span>
-            </div>
-            <div className="flex items-center gap-3 border-b border-l border-black/6 px-6 py-4">
-              <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-paper text-smoke">
-                <Icon name="board" size={16} />
-              </span>
-              <div className="flex flex-col">
-                <span className={`${jak} text-[17px] font-semibold text-coal/70`}>Without DevVault</span>
-                <span className="text-[13px] text-smoke">Ten tabs and a fuzzy memory</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 rounded-t-[18px] bg-coal px-6 py-4 text-white">
-              <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-lime text-coal">
-                <Icon name="lock" size={16} strokeWidth={2.2} />
-              </span>
-              <div className="flex flex-col">
-                <span className={`${jak} text-[17px] font-semibold`}>With DevVault</span>
-                <span className="text-[13px] text-white/60">One workspace that remembers</span>
-              </div>
-            </div>
-            {COMPARE.map(([topic, before, after, feature], i) => (
-              <div key={topic} className="contents">
-                <div className="flex items-center gap-2.5 border-b border-black/6 px-6 py-4">
-                  <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-paper font-mono text-[11px] font-semibold">0{i + 1}</span>
-                  <span className={`${jak} text-[15px] font-semibold`}>{topic}</span>
-                </div>
-                <div className="flex items-start gap-2.5 border-b border-l border-black/6 px-6 py-4">
-                  <span className="mt-0.5 flex h-4.5 w-4.5 flex-none items-center justify-center rounded-full bg-danger-50 text-danger">
-                    <Icon name="x" size={9} strokeWidth={3.2} />
-                  </span>
-                  <span className="text-sm leading-normal text-smoke">{before}</span>
-                </div>
-                <div className="flex items-start gap-2.5 border-b border-black/6 bg-lime-50 px-6 py-4">
-                  <span className="mt-0.5 flex h-4.5 w-4.5 flex-none items-center justify-center rounded-full bg-coal text-lime">
-                    <Icon name="check" size={10} strokeWidth={3.2} />
-                  </span>
-                  <span className="text-sm leading-normal font-medium">
-                    {after}{" "}
-                    <span className="ml-0.5 inline-block rounded-full bg-lime px-2 align-[1px] text-[11px] leading-5 font-semibold whitespace-nowrap">{feature}</span>
-                  </span>
-                </div>
-              </div>
-            ))}
-            <div className="flex items-center px-6 py-5">
-              <span className={`${jak} text-base font-semibold`}>The result</span>
-            </div>
-            <div className="flex flex-col gap-2 border-l border-black/6 px-6 py-5">
-              <span className={`${jak} text-lg font-semibold tracking-[-0.02em] text-danger`}>The first hour, gone</span>
-              <div className="flex flex-wrap gap-1.5">
-                {["slack", "notes.txt", ".env.local", "git log", "your memory"].map((t) => (
-                  <span key={t} className="rounded-full border border-dashed border-black/20 px-2.5 py-0.5 font-mono text-[11px] text-smoke">
-                    {t}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-b-[18px] bg-coal px-6 py-5 text-white">
-              <span className={`${jak} text-lg font-semibold tracking-[-0.02em] text-lime`}>Back to coding in minutes</span>
-              <Link href="/signup" className="inline-flex h-10 items-center gap-2 rounded-full bg-lime px-4 text-[13px] font-semibold text-coal transition hover:bg-white hover:text-coal">
-                Try it on your next switch
-                <Icon name="arrowRight" size={14} strokeWidth={2.4} />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* PERSONAS */}
-      <section className="mx-auto flex max-w-[1240px] flex-col gap-14 px-6 pb-24 max-sm:px-3 max-sm:pb-16">
-        <SectionHeading eyebrow="Who it's for" title="Made for" accent="how you build" sub="Whether it's one side project or a dozen client repos." />
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-5">
-          {PERSONAS.map((p) => (
-            <article key={p.title} className={`${card} group flex flex-col overflow-hidden p-2 transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_rgba(0,0,0,.09)]`}>
-              <div className="relative h-[220px] overflow-hidden rounded-[22px] bg-paper">
-                <Image
-                  src={p.img}
-                  alt={p.alt}
-                  fill
-                  sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 400px"
-                  className="object-cover transition duration-700 group-hover:scale-105"
-                  style={{ objectPosition: p.pos }}
-                />
-                <span className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-semibold shadow-sm ${p.planStyle}`}>{p.plan}</span>
-              </div>
-              <div className="flex flex-1 flex-col gap-3 p-5">
-                <h3 className={`${jak} m-0 text-[22px] font-semibold tracking-[-0.03em]`}>{p.title}</h3>
-                <p className="m-0 text-[15px] leading-relaxed text-smoke">{p.body}</p>
-                <div className="mt-auto flex flex-wrap gap-2 pt-3">
-                  {p.tags.map((g) => (
-                    <span key={g} className="rounded-full bg-paper px-3 py-[5px] text-[13px] font-medium">
-                      {g}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+        <BeforeAfter />
       </section>
 
       {/* PRICING */}
@@ -803,27 +621,6 @@ export default function Landing() {
               <p className="m-0 px-6 pb-6 text-[15px] leading-[1.65] text-smoke">{a}</p>
             </details>
           ))}
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="px-6 pb-6 max-sm:px-3">
-        <div className="relative mx-auto flex max-w-[1240px] flex-col items-center gap-5 overflow-hidden rounded-[36px] bg-lime px-10 py-20 text-center max-sm:px-5 max-sm:py-14">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(0,0,0,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,.06)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,#000_10%,transparent_75%)]" />
-          <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-coal text-lime shadow-[0_12px_30px_rgba(0,0,0,.18)]">
-            <Icon name="lock" size={24} strokeWidth={2.2} />
-          </span>
-          <h2 className={`${jak} relative m-0 max-w-[760px] text-[clamp(32px,4.8vw,58px)] leading-[1.04] font-semibold tracking-[-0.05em] text-balance`}>Ready to stop losing context?</h2>
-          <p className="relative m-0 text-lg text-coal/70">Free plan forever. No credit card required.</p>
-          <div className="relative flex flex-wrap justify-center gap-3">
-            <Link href="/signup" className="inline-flex h-[52px] items-center gap-2.5 rounded-full bg-coal px-8 text-[15px] font-medium text-white transition hover:-translate-y-px hover:bg-black hover:text-white">
-              Get Started
-              <Icon name="arrowRight" size={16} strokeWidth={2.2} />
-            </Link>
-            <Link href="/login" className="inline-flex h-[52px] items-center rounded-full border border-coal px-8 text-[15px] font-medium text-coal transition hover:bg-coal hover:text-white">
-              Sign In
-            </Link>
-          </div>
         </div>
       </section>
 

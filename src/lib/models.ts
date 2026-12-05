@@ -9,6 +9,9 @@ type Schema = MSchema;
 const ObjectId = MSchema.Types.ObjectId;
 
 function model<T>(name: string, schema: MSchema<T>): Model<T> {
+  // In dev, hot reload re-runs this file with the edited schema. Reusing the cached model would keep the old
+  // schema, and strict mode would then silently drop writes to newly added fields (e.g. resetOtp).
+  if (process.env.NODE_ENV !== "production" && mongoose.models[name]) mongoose.deleteModel(name);
   return (mongoose.models[name] as Model<T>) || mongoose.model<T>(name, schema);
 }
 
@@ -23,6 +26,8 @@ export interface IUser {
   role: UserRole;
   emailVerified: boolean;
   emailOtp?: { hash: string; expiresAt: Date; attempts: number; sentAt: Date } | null;
+  /** Forgot-password code (same shape as emailOtp). Cleared once used. */
+  resetOtp?: { hash: string; expiresAt: Date; attempts: number; sentAt: Date } | null;
   mfa: {
     enabled: boolean;
     secretEnc?: string | null;
@@ -44,6 +49,7 @@ const UserSchema = new Schema<IUser>(
     role: { type: String, enum: ["user", "admin"], default: "user" },
     emailVerified: { type: Boolean, default: false },
     emailOtp: { type: { hash: String, expiresAt: Date, attempts: Number, sentAt: Date }, default: null },
+    resetOtp: { type: { hash: String, expiresAt: Date, attempts: Number, sentAt: Date }, default: null },
     mfa: {
       enabled: { type: Boolean, default: false },
       secretEnc: { type: String, default: null },

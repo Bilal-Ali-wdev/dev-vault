@@ -5,6 +5,7 @@ import { BrandLogo } from "./brand-logos";
 import { Icon } from "./icons";
 import { Select } from "./select";
 import { api, ErrorNote, Spinner } from "./ui";
+import { cn } from "@/lib/format";
 
 export const DB_PROVIDERS = {
   supabase: {
@@ -37,7 +38,23 @@ export type Provider = keyof typeof DB_PROVIDERS;
 type TestResult = { ok: true; ms: number; meta: string } | { ok: false; error: string };
 
 /** Provider select + URL + server-side connection test. Used in onboarding and settings. */
-export function DatabaseConnect({ provider, setProvider, url, setUrl }: { provider: Provider; setProvider: (p: Provider) => void; url: string; setUrl: (u: string) => void }) {
+export function DatabaseConnect({
+  provider,
+  setProvider,
+  url,
+  setUrl,
+  hideProviderSelect,
+  urlError,
+}: {
+  provider: Provider;
+  setProvider: (p: Provider) => void;
+  url: string;
+  setUrl: (u: string) => void;
+  /** When the caller renders its own provider picker. */
+  hideProviderSelect?: boolean;
+  /** Inline error shown under the URL field. */
+  urlError?: string;
+}) {
   const [show, setShow] = useState(false);
   const [testing, setTesting] = useState(false);
   const [result, setResult] = useState<TestResult | null>(null);
@@ -56,6 +73,7 @@ export function DatabaseConnect({ provider, setProvider, url, setUrl }: { provid
 
   return (
     <>
+      {!hideProviderSelect && (
       <div className="flex flex-col gap-1.5">
         <label htmlFor="provider" className="label">
           Database provider
@@ -74,6 +92,7 @@ export function DatabaseConnect({ provider, setProvider, url, setUrl }: { provid
           ]}
         />
       </div>
+      )}
       <div className="flex items-start gap-3 rounded-[10px] border border-line-soft bg-canvas px-3.5 py-3">
         <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg font-mono text-xs font-bold" style={{ background: p.bg, color: p.c }}>
           {p.logo}
@@ -84,13 +103,20 @@ export function DatabaseConnect({ provider, setProvider, url, setUrl }: { provid
         <label htmlFor="dburl" className="label">
           {p.label}
         </label>
-        <div className="flex h-11 items-center rounded-[9px] border border-field pr-1 pl-3 focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_var(--color-brand-50)]">
+        <div
+          className={cn(
+            "flex h-11 items-center rounded-[9px] border pr-1 pl-3",
+            urlError ? "border-danger-500 focus-within:shadow-[0_0_0_3px_var(--color-danger-50)]" : "border-field focus-within:border-brand-500 focus-within:shadow-[0_0_0_3px_var(--color-brand-50)]",
+          )}
+        >
           <input
             id="dburl"
             type={show ? "text" : "password"}
             placeholder={p.ph}
             autoComplete="off"
             spellCheck={false}
+            aria-invalid={!!urlError || undefined}
+            aria-describedby={urlError ? "dburl-error" : undefined}
             className="min-w-0 flex-1 border-0 bg-transparent font-mono text-[13px] text-ink outline-none"
             value={url}
             onChange={(e) => {
@@ -102,6 +128,12 @@ export function DatabaseConnect({ provider, setProvider, url, setUrl }: { provid
             <Icon name={show ? "eyeOff" : "eye"} />
           </button>
         </div>
+        {urlError && (
+          <p id="dburl-error" role="alert" className="m-0 flex items-start gap-1.5 text-[12.5px] font-medium text-danger">
+            <Icon name="alert" size={14} className="mt-px flex-none" />
+            {urlError}
+          </p>
+        )}
         <span className="text-xs text-muted">Use a least-privilege user. The URL is encrypted on our servers and never shown again in full.</span>
       </div>
       <div className="flex flex-wrap items-center gap-3">
