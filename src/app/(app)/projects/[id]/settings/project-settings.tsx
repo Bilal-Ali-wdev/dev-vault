@@ -2,6 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { DatePicker } from "@/components/date-picker";
+import { Select } from "@/components/select";
 import { api, ErrorNote, Field, Spinner } from "@/components/ui";
 import { PROJECT_TYPES } from "@/lib/catalog";
 
@@ -57,21 +59,13 @@ export function ProjectSettings({ project }: { project: P }) {
             <input id="ps-name" className="input" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           </Field>
           <Field label="Project type" htmlFor="ps-type">
-            <select id="ps-type" className="input" value={f.type} onChange={(e) => setF({ ...f, type: e.target.value })}>
-              {PROJECT_TYPES.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
+            <Select id="ps-type" value={f.type} onChange={(v) => setF({ ...f, type: v })} options={PROJECT_TYPES} />
           </Field>
           <Field label="Description" htmlFor="ps-desc" className="col-span-full">
             <textarea id="ps-desc" rows={3} className="input-area" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
           </Field>
           <Field label="Status" htmlFor="ps-status">
-            <select id="ps-status" className="input" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}>
-              {["Planning", "Active", "On Hold", "Paused", "Completed"].map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
+            <Select id="ps-status" value={f.status} onChange={(v) => setF({ ...f, status: v })} options={["Planning", "Active", "On Hold", "Paused", "Completed"]} />
           </Field>
           <Field label="Tech stack" htmlFor="ps-stack" hint="Comma separated">
             <input id="ps-stack" className="input" value={f.stack} onChange={(e) => setF({ ...f, stack: e.target.value })} />
@@ -86,7 +80,7 @@ export function ProjectSettings({ project }: { project: P }) {
             <input id="ps-ms" className="input" placeholder="v1.0 Launch" value={f.milestoneName} onChange={(e) => setF({ ...f, milestoneName: e.target.value })} />
           </Field>
           <Field label="Milestone due" htmlFor="ps-msd">
-            <input id="ps-msd" type="date" className="input" value={f.milestoneDue} onChange={(e) => setF({ ...f, milestoneDue: e.target.value })} />
+            <DatePicker id="ps-msd" value={f.milestoneDue} onChange={(v) => setF({ ...f, milestoneDue: v })} />
           </Field>
         </div>
         <ErrorNote>{error}</ErrorNote>

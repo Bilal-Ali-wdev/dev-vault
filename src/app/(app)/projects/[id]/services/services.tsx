@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icons";
 import { EmptyState } from "@/components/page-header";
+import { Select } from "@/components/select";
 import { ServiceLogo } from "@/components/service-logo";
 import { api, Drawer, ErrorNote, Field, Spinner } from "@/components/ui";
 import { ENV_META, SERVICE_CATALOG, SIGN_IN_OPTIONS } from "@/lib/catalog";
@@ -12,7 +13,7 @@ import { ENV_META, SERVICE_CATALOG, SIGN_IN_OPTIONS } from "@/lib/catalog";
 export type ServiceDTO = { id: string; catalogId: string; name: string; category: string; usedFor: string; accountEmail: string; signInWith: string; plan: string; region: string; dashboardUrl: string; envVars: string[]; environments: string[]; notes: string };
 
 const AUTH_DOT: Record<string, string> = { "Google account": "#C5372C", "GitHub account": "#24292F", "Email & password": "#64748B", SSO: "#5B44B8" };
-const AV = ["#0A8D7C", "#F6921E", "#3B6FD8", "#7A5AF8", "#D6457A"];
+const AV = ["#111111", "#F6921E", "#3B6FD8", "#7A5AF8", "#D6457A"];
 const FREE = /^(free|hobby|developer|starter)?$/i;
 
 function Mark({ catalogId, name }: { catalogId: string; name: string }) {
@@ -82,7 +83,7 @@ export function Services({ projectId, services, linkedVars }: { projectId: strin
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 border-b border-line bg-white px-6 py-3 max-sm:px-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-[16px] bg-white px-5 py-3 max-sm:px-4">
         <h2 className="m-0 flex-1 text-base font-bold">Services &amp; accounts</h2>
         <button type="button" onClick={() => setDraft(blank())} className="btn-primary">
           <Icon name="plus" size={14} strokeWidth={2.4} />
@@ -208,14 +209,15 @@ export function Services({ projectId, services, linkedVars }: { projectId: strin
           <>
             {!draft.id && (
               <Field label="Service" htmlFor="d-svc">
-                <select id="d-svc" className="input" value={draft.catalogId} onChange={(e) => setDraft({ ...draft, catalogId: e.target.value })}>
-                  {SERVICE_CATALOG.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                  <option value="custom">Other…</option>
-                </select>
+                <Select
+                  id="d-svc"
+                  value={draft.catalogId}
+                  onChange={(v) => setDraft({ ...draft, catalogId: v })}
+                  options={[
+                    ...SERVICE_CATALOG.map((c) => ({ value: c.id as string, label: c.name, icon: <ServiceLogo catalogId={c.id} size={20} /> })),
+                    { value: "custom", label: "Other…", icon: <Icon name="plus" size={16} className="text-muted" /> },
+                  ]}
+                />
               </Field>
             )}
             {!draft.id && draft.catalogId === "custom" && (
@@ -231,11 +233,7 @@ export function Services({ projectId, services, linkedVars }: { projectId: strin
                 <input id="d-email" type="email" className="input" placeholder="you@gmail.com" value={draft.accountEmail} onChange={(e) => setDraft({ ...draft, accountEmail: e.target.value })} />
               </Field>
               <Field label="Signs in with" htmlFor="d-sign">
-                <select id="d-sign" className="input" value={draft.signInWith} onChange={(e) => setDraft({ ...draft, signInWith: e.target.value })}>
-                  {SIGN_IN_OPTIONS.map((o) => (
-                    <option key={o}>{o}</option>
-                  ))}
-                </select>
+                <Select id="d-sign" value={draft.signInWith} onChange={(v) => setDraft({ ...draft, signInWith: v })} options={SIGN_IN_OPTIONS} />
               </Field>
               <Field label="Plan" htmlFor="d-plan">
                 <input id="d-plan" className="input" placeholder="Free / Pro" value={draft.plan} onChange={(e) => setDraft({ ...draft, plan: e.target.value })} />

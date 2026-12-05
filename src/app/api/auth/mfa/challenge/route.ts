@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { apiSignedIn, body, handler, HttpError, ok } from "@/lib/api";
-import { nextStep, setSession, verifyMfaCode } from "@/lib/auth";
+import { homeFor, nextStep, setSession, verifyMfaCode } from "@/lib/auth";
 
 // Simple in-memory brute-force limiter per user (5 tries / 5 min).
 const tries = new Map<string, { n: number; at: number }>();
@@ -20,5 +20,5 @@ export const POST = handler(async (req) => {
   tries.delete(k);
   const session = { uid: k, mfaPassed: true, mfaAt: Date.now() };
   await setSession(session);
-  return ok({ ok: true, next: nextStep({ user: a.user, session }) ?? "/dashboard" });
+  return ok({ ok: true, next: nextStep({ user: a.user, session }) ?? homeFor(a.user) });
 });

@@ -64,18 +64,38 @@ export async function getAuth(): Promise<AuthState | null> {
 
 /** Where a signed-in user must go next, or null when they have full access. */
 export function nextStep(a: AuthState): string | null {
+  if (a.user.role === "admin") {
+    // The admin is provisioned by script: no email verification, database or MFA onboarding.
+    return a.user.mfa.enabled && !a.session.mfaPassed ? "/login/mfa" : null;
+  }
   if (a.user.mfa.enabled && !a.session.mfaPassed) return "/login/mfa";
   if (!a.user.emailVerified) return "/verify-email";
   if (!a.user.mfa.enabled) return a.user.onboarding.databaseDone ? "/onboarding/mfa" : "/onboarding/database";
   return null;
 }
 
-/** Page guard for the app: fully onboarded, MFA passed. */
+/** Landing page after sign-in, once there are no onboarding steps left. */
+export function homeFor(user: Pick<IUser, "role">): string {
+  return user.role === "admin" ? "/admin" : "/dashboard";
+}
+
+/** Page guard for the app: fully onboarded, MFA passed. Admins have their own area. */
 export async function requireUser(): Promise<AuthState> {
   const a = await getAuth();
   if (!a) redirect("/login");
   const step = nextStep(a);
   if (step) redirect(step);
+  if (a.user.role === "admin") redirect("/admin");
+  return a;
+}
+
+/** Page guard for /admin: the single admin account only. */
+export async function requireAdmin(): Promise<AuthState> {
+  const a = await getAuth();
+  if (!a) redirect("/login");
+  const step = nextStep(a);
+  if (step) redirect(step);
+  if (a.user.role !== "admin") redirect("/dashboard");
   return a;
 }
 

@@ -7,7 +7,8 @@ import { getAuth, nextStep, REAUTH_WINDOW_MS, type AuthState } from "./auth";
 import { Project, type IProject } from "./models";
 
 export class HttpError extends Error {
-  constructor(public status: number, message: string, public code?: string) {
+  /** `field` names the form input the error belongs to, so the client can show it under that input. */
+  constructor(public status: number, message: string, public code?: string, public field?: string) {
     super(message);
   }
 }
@@ -21,10 +22,19 @@ export function handler<C>(fn: (req: Request, ctx: C) => Promise<Response>) {
       await connectDB();
       return await fn(req, ctx);
     } catch (e) {
-      if (e instanceof HttpError) return NextResponse.json({ error: e.message, code: e.code }, { status: e.status });
+      if (e instanceof HttpError) return NextResponse.json({ error: e.message, code: e.code, field: e.field }, { status: e.status });
       if (e instanceof ZodError) {
         const first = e.issues[0];
-        return NextResponse.json({ error: first ? `${first.path.join(".") || "input"}: ${first.message}` : "Invalid input" }, { status: 400 });
+        // Per-field messages (first issue per top-level key) so forms can show errors inline.
+        const fields: Record<string, string> = {};
+        for (const i of e.issues) {
+          const k = String(i.path[0] ?? "");
+          if (k && !fields[k]) fields[k] = i.message;
+        }
+        return NextResponse.json(
+          { error: first ? `${first.path.join(".") || "input"}: ${first.message}` : "Invalid input", field: first?.path[0] ? String(first.path[0]) : undefined, fields },
+          { status: 400 },
+        );
       }
       console.error("[api]", e);
       return NextResponse.json({ error: "Something went wrong" }, { status: 500 });

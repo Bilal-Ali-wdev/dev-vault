@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Track tasks and work sessions, keep env secrets in an encrypted vault, connect GitHub and ask AI where you left off.",
 };
 
-export const viewport: Viewport = { themeColor: "#077264" };
+export const viewport: Viewport = { themeColor: "#111111" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

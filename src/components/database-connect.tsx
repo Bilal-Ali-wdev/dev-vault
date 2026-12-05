@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { BrandLogo } from "./brand-logos";
 import { Icon } from "./icons";
+import { Select } from "./select";
 import { api, ErrorNote, Spinner } from "./ui";
 
 export const DB_PROVIDERS = {
@@ -58,19 +60,19 @@ export function DatabaseConnect({ provider, setProvider, url, setUrl }: { provid
         <label htmlFor="provider" className="label">
           Database provider
         </label>
-        <select
+        <Select
           id="provider"
-          className="input"
           value={provider}
-          onChange={(e) => {
-            setProvider(e.target.value as Provider);
+          onChange={(v) => {
+            setProvider(v);
             setResult(null);
           }}
-        >
-          <option value="supabase">Supabase</option>
-          <option value="mongodb">MongoDB</option>
-          <option value="postgres">PostgreSQL</option>
-        </select>
+          options={[
+            { value: "supabase" as Provider, label: "Supabase", icon: <BrandLogo name="supabase" size={18} decorative /> },
+            { value: "mongodb" as Provider, label: "MongoDB", icon: <BrandLogo name="mongodb" size={18} decorative /> },
+            { value: "postgres" as Provider, label: "PostgreSQL", icon: <BrandLogo name="postgresql" size={18} decorative /> },
+          ]}
+        />
       </div>
       <div className="flex items-start gap-3 rounded-[10px] border border-line-soft bg-canvas px-3.5 py-3">
         <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg font-mono text-xs font-bold" style={{ background: p.bg, color: p.c }}>

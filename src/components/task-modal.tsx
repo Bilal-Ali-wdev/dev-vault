@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { DatePicker } from "./date-picker";
+import { Select } from "./select";
 import { api, ErrorNote, Field, Modal, Spinner } from "./ui";
 import { TASK_COLUMNS } from "@/lib/catalog";
 
@@ -73,26 +75,16 @@ export function TaskModal({ open, onClose, projectId, task, defaultStatus, onSav
       </Field>
       <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
         <Field label="Status" htmlFor="t-status">
-          <select id="t-status" className="input" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}>
-            {TASK_COLUMNS.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+          <Select id="t-status" value={f.status} onChange={(v) => setF({ ...f, status: v })} options={TASK_COLUMNS.map((c) => ({ value: c.id as string, label: c.name }))} />
         </Field>
         <Field label="Priority" htmlFor="t-prio">
-          <select id="t-prio" className="input" value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}>
-            {["Urgent", "High", "Normal", "Low"].map((p) => (
-              <option key={p}>{p}</option>
-            ))}
-          </select>
+          <Select id="t-prio" value={f.priority} onChange={(v) => setF({ ...f, priority: v })} options={["Urgent", "High", "Normal", "Low"]} />
         </Field>
         <Field label="Tag" htmlFor="t-tag">
           <input id="t-tag" className="input" placeholder="Payments" value={f.tag} onChange={(e) => setF({ ...f, tag: e.target.value })} />
         </Field>
         <Field label="Due date" htmlFor="t-due">
-          <input id="t-due" type="date" className="input" value={f.dueDate ? f.dueDate.slice(0, 10) : ""} onChange={(e) => setF({ ...f, dueDate: e.target.value || null })} />
+          <DatePicker id="t-due" value={f.dueDate} onChange={(v) => setF({ ...f, dueDate: v || null })} />
         </Field>
       </div>
       <label className="flex items-center gap-2 text-[13px] text-ink-2">

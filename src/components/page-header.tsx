@@ -1,15 +1,19 @@
 import { Icon, type IconName } from "./icons";
 
-/** 56px white top bar used by top-level app pages. */
+/** Page title row for top-level app pages (sits under the app header card). */
 export function TopBar({ icon, title, children }: { icon?: IconName; title: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <header className="flex min-h-14 flex-wrap items-center gap-3 border-b border-line bg-white px-6 py-2.5 max-sm:px-4">
-      <div className="flex min-w-[160px] flex-1 items-center gap-2 text-sm">
-        {icon && <Icon name={icon} className="text-muted" />}
+    <div className="flex min-h-14 flex-wrap items-center gap-3 rounded-[16px] bg-white px-5 py-3 max-sm:px-4">
+      <div className="flex min-w-[160px] flex-1 items-center gap-2.5 text-[15px]">
+        {icon && (
+          <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-paper text-coal">
+            <Icon name={icon} size={15} />
+          </span>
+        )}
         {title}
       </div>
       {children}
-    </header>
+    </div>
   );
 }
 

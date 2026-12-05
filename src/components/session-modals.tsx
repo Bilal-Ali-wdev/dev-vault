@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "./icons";
+import { Select } from "./select";
 import { api, ErrorNote, Field, Modal, Spinner } from "./ui";
 
 export function EndSessionModal({ open, onClose, projectId, sessionId }: { open: boolean; onClose: () => void; projectId: string; sessionId: string }) {
@@ -105,13 +106,7 @@ export function StartSessionButton({ projects, projectId, disabled, className = 
         {!projectId &&
           (projects?.length ? (
             <Field label="Project" htmlFor="ss-p">
-              <select id="ss-p" className="input" value={pick} onChange={(e) => setPick(e.target.value)}>
-                {projects.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+              <Select id="ss-p" value={pick} onChange={setPick} options={projects.map((p) => ({ value: p.id, label: p.name }))} />
             </Field>
           ) : (
             <p className="m-0 text-muted">Create a project first.</p>

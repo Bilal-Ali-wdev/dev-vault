@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Boxes, Fingerprint, LockKeyhole, ShieldCheck, type LucideIcon } from "lucide-react";
 import { BrandLogo, type BrandName } from "@/components/brand-logos";
+import { Spark } from "@/components/charts";
 import { FeatureArt, type FeatureArtName } from "@/components/feature-art";
 import { Logo } from "@/components/logo";
 import { SmoothScroll } from "@/components/smooth-scroll";
@@ -13,13 +14,13 @@ import { Icon, type IconName } from "@/components/icons";
 const PRICE_PRO = "$9";
 const PRICE_BUSINESS = "$29";
 
-const FEATURES: { title: string; body: string; art: FeatureArtName; bg: string; tag: [string, string, string]; rows: [string, string][] }[] = [
-  { title: "Resume My Work", art: "resume", body: "Open a project and see your last session, last finished task, blockers and the best next step.", bg: "#EEF5F3", tag: ["#E7F4F2", "#077264", "RESUME"], rows: [["Last session", "2h 14m"], ["Last done", "SF-112"], ["Blocker", "refunds"]] },
-  { title: "AI Project Assistant", art: "ai", body: "Ask about architecture, APIs or yesterday’s work. Answers cite your docs, sessions, tasks and commits.", bg: "#FFF5EA", tag: ["#FEF1E2", "#9A4F00", "AI · 3 SOURCES"], rows: [["Doc · Auth flow.md", "[1]"], ["Task · SF-104", "[2]"], ["Commit", "a3f9c1e"]] },
-  { title: "Encrypted Env Vault", art: "vault", body: "Dev, staging and production variables with history, rotation reminders and audit logs.", bg: "#EEF3FC", tag: ["#EAF0FC", "#2B56B0", "PRODUCTION"], rows: [["DATABASE_URL", "••••••"], ["JWT_SECRET", "••••••"], ["STRIPE_SECRET_KEY", "••••••"]] },
-  { title: "Tasks & Milestones", art: "tasks", body: "A developer-first board. Progress comes from finished tasks, never from commit counts.", bg: "#EEF7F1", tag: ["#E6F5EC", "#1F7A4D", "V1.0 LAUNCH · 58%"], rows: [["Dedupe webhook refunds", "Urgent"], ["Rate-limit /auth/token", "Normal"], ["JWT refresh rotation", "Done"]] },
-  { title: "GitHub, Read-Only", art: "github", body: "See commits next to your tasks. Public repos need nothing; private repos use a read-only token.", bg: "#F3F0FC", tag: ["#EFEBFB", "#5B44B8", "ACME/STOREFRONT-API"], rows: [["feat: idempotency", "a3f9c1e"], ["fix: null charge id", "7be20d4"], ["PR #58 merged", "c91f0aa"]] },
-  { title: "Services & Accounts", art: "services", body: "Record which login owns every third-party service, so you never wonder which Gmail you used.", bg: "#F2F4F5", tag: ["#EEF0F3", "#334155", "3 ACCOUNTS"], rows: [["Supabase", "ada.dev@…"], ["Stripe", "billing@…"], ["Google Cloud", "ops.acme@…"]] },
+const FEATURES: { title: string; body: string; art: FeatureArtName; tag: [string, string, string]; rows: [string, string][] }[] = [
+  { title: "Resume My Work", art: "resume", body: "Open a project and see your last session, last finished task, blockers and the best next step.", tag: ["#D4F94C", "#111111", "RESUME"], rows: [["Last session", "2h 14m"], ["Last done", "SF-112"], ["Blocker", "refunds"]] },
+  { title: "AI Project Assistant", art: "ai", body: "Ask about architecture, APIs or yesterday’s work. Answers cite your docs, sessions, tasks and commits.", tag: ["#EFE7FF", "#6B21D8", "AI · 3 SOURCES"], rows: [["Doc · Auth flow.md", "[1]"], ["Task · SF-104", "[2]"], ["Commit", "a3f9c1e"]] },
+  { title: "Encrypted Env Vault", art: "vault", body: "Dev, staging and production variables with history, rotation reminders and audit logs.", tag: ["#111111", "#D4F94C", "PRODUCTION"], rows: [["DATABASE_URL", "••••••"], ["JWT_SECRET", "••••••"], ["STRIPE_SECRET_KEY", "••••••"]] },
+  { title: "Tasks & Milestones", art: "tasks", body: "A developer-first board. Progress comes from finished tasks, never from commit counts.", tag: ["#D4F94C", "#111111", "V1.0 LAUNCH · 58%"], rows: [["Dedupe webhook refunds", "Urgent"], ["Rate-limit /auth/token", "Normal"], ["JWT refresh rotation", "Done"]] },
+  { title: "GitHub, Read-Only", art: "github", body: "See commits next to your tasks. Public repos need nothing; private repos use a read-only token.", tag: ["#EFE7FF", "#6B21D8", "ACME/STOREFRONT-API"], rows: [["feat: idempotency", "a3f9c1e"], ["fix: null charge id", "7be20d4"], ["PR #58 merged", "c91f0aa"]] },
+  { title: "Services & Accounts", art: "services", body: "Record which login owns every third-party service, so you never wonder which Gmail you used.", tag: ["#111111", "#D4F94C", "3 ACCOUNTS"], rows: [["Supabase", "ada.dev@…"], ["Stripe", "billing@…"], ["Google Cloud", "ops.acme@…"]] },
 ];
 
 const STEPS = [
@@ -37,11 +38,11 @@ const AI_POINTS = [
 ];
 
 const AUDIT = [
-  ["Revealed", "STRIPE_SECRET_KEY", "MFA · 8:02 PM", "#F6921E"],
-  ["Updated", "DATABASE_URL", "v4 → v5", "#8FE3D6"],
+  ["Revealed", "STRIPE_SECRET_KEY", "MFA · 8:02 PM", "#F6A23C"],
+  ["Updated", "DATABASE_URL", "v4 → v5", "#D4F94C"],
   ["Copied", "REDIS_URL", "Chrome · Windows", "#7FA6F0"],
-  ["Exported", "Development", "Confirmed", "#B7A6F7"],
-  ["Blocked", "AI context: secrets", "Always", "#F08A84"],
+  ["Exported", "Development", "Confirmed", "#B48CFF"],
+  ["Blocked", "AI context: secrets", "Always", "#F27C7C"],
 ];
 
 const SECURITY: [LucideIcon, string, string][] = [
@@ -68,7 +69,7 @@ const PERSONAS = [
     alt: "Developer working alone at a desk with code on two monitors",
     pos: "70% 35%",
     plan: "Free plan",
-    planStyle: "bg-brand-50 text-brand",
+    planStyle: "bg-lime text-coal",
     tags: ["Side projects", "Resume My Work"],
   },
   {
@@ -78,7 +79,7 @@ const PERSONAS = [
     alt: "Freelancer and client high-fiving across a desk after shipping a project",
     pos: "50% 30%",
     plan: "Pro",
-    planStyle: "bg-warn-50 text-warn",
+    planStyle: "bg-grape text-white",
     tags: ["Client vaults", "Audit log"],
   },
   {
@@ -88,7 +89,7 @@ const PERSONAS = [
     alt: "Small team working together on laptops around a wooden table",
     pos: "50% 40%",
     plan: "Business",
-    planStyle: "bg-info-50 text-info",
+    planStyle: "bg-coal text-white",
     tags: ["Shared workspace", "Roles"],
   },
 ];
@@ -126,22 +127,29 @@ const NAV = [
 ];
 
 const jak = "font-display";
+const card = "rounded-[28px] bg-white shadow-[0_1px_2px_rgba(0,0,0,.04),0_18px_40px_rgba(0,0,0,.05)]";
+const float = "rounded-[22px] bg-white shadow-[0_24px_50px_rgba(0,0,0,.12)] ring-1 ring-black/5";
 
 /* ------------------------------------------------------------- Pieces */
 
 function SectionHeading({ eyebrow, title, accent, sub, dark }: { eyebrow?: string; title: string; accent: string; sub?: string; dark?: boolean }) {
   return (
-    <div className="mx-auto flex max-w-[860px] flex-col items-center gap-4 text-center">
-      {eyebrow && <span className={`rounded-full px-3 py-[5px] text-xs font-bold tracking-[.1em] uppercase ${dark ? "bg-white/10 text-mint" : "bg-brand-50 text-brand"}`}>{eyebrow}</span>}
-      <h2 className={`${jak} m-0 text-[clamp(32px,4.4vw,50px)] leading-[1.08] font-extrabold tracking-[-0.04em] text-balance`}>
-        {title} <span className={dark ? "text-mint" : "text-brand"}>{accent}</span>
+    <div className="mx-auto flex max-w-[820px] flex-col items-center gap-4 text-center">
+      {eyebrow && (
+        <span className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium ${dark ? "bg-white/8 text-white/80 ring-1 ring-white/10" : "bg-white text-coal ring-1 ring-black/6"}`}>
+          <span className="h-2 w-2 rounded-full bg-lime ring-2 ring-lime/30" />
+          {eyebrow}
+        </span>
+      )}
+      <h2 className={`${jak} m-0 text-[clamp(32px,4.4vw,52px)] leading-[1.06] font-semibold tracking-[-0.045em] text-balance ${dark ? "text-white" : "text-coal"}`}>
+        {title} {dark ? <span className="text-lime">{accent}</span> : <span className="bg-[linear-gradient(transparent_62%,var(--color-lime)_62%,var(--color-lime)_92%,transparent_92%)] px-1">{accent}</span>}
       </h2>
-      {sub && <p className={`m-0 text-lg leading-relaxed text-pretty ${dark ? "text-[#C6DEDA]" : "text-copy"}`}>{sub}</p>}
+      {sub && <p className={`m-0 max-w-[560px] text-[17px] leading-relaxed text-pretty ${dark ? "text-white/60" : "text-smoke"}`}>{sub}</p>}
     </div>
   );
 }
 
-function HomeLogo({ variant, height = 36 }: { variant: "dark" | "light"; height?: number }) {
+function HomeLogo({ variant, height = 34 }: { variant: "dark" | "light"; height?: number }) {
   return (
     <Link href="/" aria-label="DevVault home" className="inline-flex">
       <Logo variant={variant} height={height} />
@@ -151,39 +159,40 @@ function HomeLogo({ variant, height = 36 }: { variant: "dark" | "light"; height?
 
 function SiteHeader() {
   return (
-    <header className="sticky top-0 z-50 h-[68px] border-b border-white/10 bg-[#021E1B]/75 backdrop-blur-md">
-      <div className="mx-auto flex h-full max-w-[1320px] items-center gap-6 px-8 max-sm:px-4">
+    <header className="sticky top-4 z-50 px-4 max-sm:top-3 max-sm:px-3">
+      <div className="mx-auto flex h-[62px] max-w-[1200px] items-center gap-6 rounded-full bg-coal pr-2 pl-6 shadow-[0_14px_40px_rgba(0,0,0,.18)] max-sm:h-14 max-sm:pl-4">
         <div className="flex-1">
-          <HomeLogo variant="light" height={34} />
+          <Link href="/" aria-label="DevVault home" className="inline-flex">
+            <Image src="/logos/devvault-logo-light.svg" alt="DevVault" width={227} height={52} priority unoptimized className="h-[52px] w-auto max-sm:h-11" />
+          </Link>
         </div>
-        <nav aria-label="Site" className="flex gap-8 text-[15px] font-medium max-lg:hidden">
+        <nav aria-label="Site" className="flex gap-8 text-[14px] font-medium max-lg:hidden">
           {NAV.map(([t, href]) => (
-            <a key={t} href={href} className="text-[#C6DEDA] transition-colors hover:text-white">
+            <a key={t} href={href} className="text-white/75 transition-colors hover:text-white">
               {t}
             </a>
           ))}
         </nav>
         <div className="flex flex-1 items-center justify-end gap-2">
-          <Link href="/login" className="inline-flex h-10 items-center rounded-[9px] px-3.5 text-[15px] font-medium text-[#E2F3EF] hover:bg-white/10 hover:text-white max-sm:hidden">
-            Log in
+          <Link href="/login" className="inline-flex h-[46px] items-center rounded-full border border-lime/70 px-6 text-[14px] font-medium text-white transition hover:bg-white/5 hover:text-white max-sm:hidden">
+            Sign In
           </Link>
-          <Link href="/signup" className="inline-flex h-10 items-center gap-1.5 rounded-[9px] bg-mint px-4 text-[15px] font-semibold whitespace-nowrap text-deep shadow-[0_6px_20px_rgba(143,227,214,.25)] transition hover:bg-white hover:text-deep max-sm:px-3 max-sm:text-sm">
-            Start free
-            <Icon name="arrowRight" size={15} strokeWidth={2.4} className="max-sm:hidden" />
+          <Link href="/signup" className="inline-flex h-[46px] items-center rounded-full bg-lime px-6 text-[14px] font-semibold whitespace-nowrap text-coal transition hover:bg-white hover:text-coal max-sm:h-10 max-sm:px-4 max-sm:text-[13px]">
+            Create Account
           </Link>
           <details className="group relative lg:hidden">
-            <summary aria-label="Menu" className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-[9px] border border-white/20 text-white [&::-webkit-details-marker]:hidden">
+            <summary aria-label="Menu" className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-white/20 text-white [&::-webkit-details-marker]:hidden">
               <Icon name="menu" className="group-open:hidden" />
               <Icon name="x" className="hidden group-open:block" />
             </summary>
-            <nav aria-label="Site" className="absolute top-12 right-0 flex w-56 flex-col rounded-xl border border-sea-line bg-white p-2 shadow-[0_18px_40px_rgba(4,53,48,.15)]">
+            <nav aria-label="Site" className="absolute top-13 right-0 flex w-56 flex-col rounded-2xl bg-white p-2 shadow-[0_18px_40px_rgba(0,0,0,.15)] ring-1 ring-black/5">
               {NAV.map(([t, href]) => (
-                <a key={t} href={href} className="rounded-lg px-3 py-2.5 font-medium text-copy hover:bg-sea">
+                <a key={t} href={href} className="rounded-xl px-3 py-2.5 font-medium text-coal hover:bg-paper hover:text-coal">
                   {t}
                 </a>
               ))}
-              <Link href="/login" className="rounded-lg px-3 py-2.5 font-medium text-copy hover:bg-sea">
-                Log in
+              <Link href="/login" className="rounded-xl px-3 py-2.5 font-medium text-coal hover:bg-paper hover:text-coal">
+                Sign In
               </Link>
             </nav>
           </details>
@@ -193,103 +202,90 @@ function SiteHeader() {
   );
 }
 
+function Avatar({ initials, bg, size = 34 }: { initials: string; bg: string; size?: number }) {
+  return (
+    <span className="flex flex-none items-center justify-center rounded-full text-[11px] font-bold text-coal ring-2 ring-white" style={{ width: size, height: size, background: bg }}>
+      {initials}
+    </span>
+  );
+}
+
 function DashboardPreview() {
   return (
-    <div className="flex h-[520px] overflow-hidden rounded-t-2xl border border-b-0 border-[#D3E1DE] bg-white text-xs text-ink shadow-[0_-12px_60px_rgba(4,53,48,.14)]">
-      <div className="flex w-[176px] flex-none flex-col gap-1 border-r border-[#EEF2F1] px-3 py-4 max-sm:hidden">
-        <div className="px-1.5 pb-3.5">
-          <Logo height={22} />
-        </div>
-        {(
-          [
-            ["home", "Dashboard"],
-            ["folder", "Projects"],
-            ["checkbox", "Tasks"],
-            ["clock", "Sessions"],
-            ["sparkles", "AI Assistant"],
-            ["padlock", "Vault"],
-            ["commit", "GitHub"],
-          ] as [IconName, string][]
-        ).map(([ic, t], i) => (
-          <div key={t} className={`flex h-[30px] items-center gap-[9px] rounded-[7px] px-2.5 ${i === 0 ? "bg-brand font-semibold text-white" : "text-[#5A6B69]"}`}>
-            <Icon name={ic} size={13} />
-            {t}
+    <div className="rounded-[30px] bg-coal p-2.5 shadow-[0_40px_90px_rgba(0,0,0,.22)]">
+      <div className="flex h-[520px] gap-2.5 overflow-hidden rounded-[22px] bg-[#F6F6F3] p-2.5 text-xs text-coal">
+        <div className="flex w-[168px] flex-none flex-col gap-1 rounded-[16px] bg-white px-3 py-4 max-sm:hidden">
+          <div className="px-1.5 pb-4">
+            <Logo height={20} />
           </div>
-        ))}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex h-[50px] items-center gap-3 border-b border-[#EEF2F1] px-[18px]">
-          <span className="flex h-7 flex-[0_1_300px] items-center gap-2 rounded-[7px] border border-sea-line bg-[#F7FAF9] px-2.5 text-[#8A9997]">
-            <Icon name="search" size={12} />
-            Search projects, docs, tasks…
-          </span>
-          <span className="flex-1" />
-          <span className="rounded-[5px] bg-success-50 px-2 py-0.5 text-[11px] font-semibold text-success">Synced</span>
-          <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-orange text-[11px] font-bold">A</span>
-        </div>
-        <div className="flex flex-col gap-3.5 bg-[#FAFCFB] p-[18px]">
-          <div className="flex items-end justify-between">
-            <div>
-              <div className={`${jak} text-xl font-extrabold tracking-[-0.02em]`}>Good evening, Ada</div>
-              <div className="mt-0.5 text-[#6B7C7A]">Here&apos;s where you left off this week.</div>
+          {(
+            [
+              ["home", "Dashboard"],
+              ["folder", "Projects"],
+              ["checkbox", "Tasks"],
+              ["clock", "Sessions"],
+              ["sparkles", "AI Assistant"],
+              ["padlock", "Vault"],
+              ["commit", "GitHub"],
+            ] as [IconName, string][]
+          ).map(([ic, t], i) => (
+            <div key={t} className={`flex h-[32px] items-center gap-[9px] rounded-full px-3 ${i === 0 ? "bg-lime font-semibold" : "text-[#8A8A86]"}`}>
+              <Icon name={ic} size={13} />
+              {t}
             </div>
-            <span className="inline-flex h-[30px] items-center rounded-[7px] bg-brand px-3 font-semibold text-white">+ New project</span>
+          ))}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-3.5 p-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className={`${jak} text-[22px] font-semibold tracking-[-0.03em]`}>Welcome back, Ada 👋</div>
+            <span className="flex items-center gap-2 rounded-full bg-white py-1 pr-3 pl-1 shadow-sm max-sm:hidden">
+              <Avatar initials="AL" bg="#D4F94C" size={26} />
+              <span className="flex flex-col leading-tight">
+                <span className="text-[11px] font-semibold">Ada Lovelace</span>
+                <span className="text-[9px] tracking-wide text-[#8A8A86]">OWNER</span>
+              </span>
+              <Icon name="chevronDown" size={12} className="text-[#8A8A86]" />
+            </span>
           </div>
-          <div className="grid grid-cols-4 gap-2.5 max-sm:grid-cols-2">
+          <div className="grid grid-cols-3 gap-2.5 max-sm:grid-cols-1">
             {[
-              ["Active projects", "5", "#E7F4F2", "#077264", "folder"],
-              ["Open tasks", "14", "#E6F5EC", "#1F7A4D", "checkbox"],
-              ["Next milestone", "Dec 1", "#FEF1E2", "#9A4F00", "flag"],
-              ["Rotation due", "1", "#EFEBFB", "#5B44B8", "clock"],
-            ].map(([l, v, bg, c, ic]) => (
-              <div key={l} className="flex items-center gap-2.5 rounded-[10px] border border-sea-line bg-white p-3">
-                <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-lg" style={{ background: bg, color: c }}>
-                  <Icon name={ic as IconName} size={14} />
-                </span>
-                <div>
-                  <div className="text-[11px] text-[#6B7C7A]">{l}</div>
-                  <div className="text-[15px] font-extrabold" style={{ color: c }}>
-                    {v}
-                  </div>
+              ["Active projects", "12", "+2", "#22C55E", "#E3F8EA", "#15803D", [6, 9, 8, 13, 11, 16, 15, 20, 18, 24]],
+              ["Hours this month", "31h 20m", "+12%", "#EC4899", "#FDE7F3", "#BE185D", [22, 18, 20, 14, 17, 12, 15, 10, 13, 8]],
+              ["Secrets encrypted", "38 / 38", "100%", "#F59E0B", "#FEF3DC", "#B45309", [8, 12, 10, 14, 13, 17, 15, 19, 18, 22]],
+            ].map(([l, v, delta, c, dbg, dfg, pts]) => (
+              <div key={l as string} className="flex flex-col gap-1.5 rounded-[14px] bg-white p-3.5">
+                <div className="flex items-center justify-between text-[11px] text-[#6B6B68]">
+                  <span>{l as string}</span>
+                  <Icon name="external" size={11} />
                 </div>
+                <div className="flex items-baseline gap-2">
+                  <span className={`${jak} text-[24px] font-semibold tracking-[-0.03em]`}>{v as string}</span>
+                  <span className="rounded-full px-1.5 py-px text-[10px] font-semibold" style={{ background: dbg as string, color: dfg as string }}>
+                    {delta as string}
+                  </span>
+                </div>
+                <Spark points={pts as number[]} color={c as string} />
               </div>
             ))}
           </div>
-          <div className="flex gap-3">
-            <div className="flex flex-[2] flex-col gap-2.5 rounded-[10px] border border-sea-line bg-white p-3.5">
-              <div className="flex justify-between">
-                <div>
-                  <div className="text-[13px] font-bold">Work sessions</div>
-                  <div className="text-[11px] text-[#8A9997]">Last 12 weeks</div>
-                </div>
-                <span className="self-start rounded-[7px] border border-sea-line px-2 py-1 text-[11px]">
-                  <strong>31h</strong> this month <span className="text-success">+12%</span>
-                </span>
-              </div>
-              <div className="flex h-[150px] items-end gap-2.5 border-b border-[#EEF2F1]">
-                {[38, 52, 70, 64, 48, 82, 60, 92, 58, 66, 74, 88].map((h, i) => (
-                  <span key={i} className="flex-1 rounded-t-md" style={{ height: `${h}%`, background: i === 7 ? "#077264" : "#E3EEEB" }} />
-                ))}
-              </div>
-            </div>
-            <div className="flex flex-1 flex-col gap-2.5 rounded-[10px] border border-sea-line bg-white p-3.5 max-md:hidden">
-              <div className="text-[13px] font-bold">Quick actions</div>
-              {(
-                [
-                  ["clock", "Start session", "Log what you work on"],
-                  ["padlock", "Add secret", "Encrypted in the vault"],
-                  ["sparkle", "Ask AI", "Where did I stop?"],
-                ] as [IconName, string, string][]
-              ).map(([ic, t, d]) => (
-                <div key={t} className="flex items-center gap-2.5 border-t border-[#EEF2F1] pt-2.5">
-                  <span className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-[7px] bg-brand-50 text-brand">
-                    <Icon name={ic} size={13} />
+          <div className="flex flex-1 flex-col gap-3 rounded-[14px] bg-white p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-semibold">Work sessions over time</span>
+              <span className="flex gap-1 text-[10px] text-[#8A8A86]">
+                {["7D", "30D", "12W"].map((t, i) => (
+                  <span key={t} className={`rounded-full px-2 py-0.5 ${i === 2 ? "bg-coal text-white" : "bg-paper"}`}>
+                    {t}
                   </span>
-                  <div className="flex-1">
-                    <div className="font-semibold">{t}</div>
-                    <div className="text-[11px] text-[#8A9997]">{d}</div>
-                  </div>
-                  <span className="text-[#8A9997]">›</span>
+                ))}
+              </span>
+            </div>
+            <div className="flex flex-1 items-end justify-between gap-3 px-2">
+              {[42, 58, 70, 52, 86, 64, 48, 74, 92, 60, 68, 80].map((h, i) => (
+                <div key={i} className="relative flex h-full flex-1 flex-col items-center justify-end">
+                  {(i === 4 || i === 8) && <span className="absolute -top-1 rounded-md bg-coal px-1.5 py-0.5 text-[9px] whitespace-nowrap text-white">{i === 4 ? "6h 10m" : "7h 42m"}</span>}
+                  <span className="relative w-full max-w-[22px] rounded-full bg-grape-50" style={{ height: "78%" }}>
+                    <span className="absolute inset-x-0 bottom-0 rounded-full" style={{ height: `${h}%`, background: i === 4 || i === 8 ? "#8B3DFF" : "#C9AEFF" }} />
+                  </span>
                 </div>
               ))}
             </div>
@@ -300,134 +296,198 @@ function DashboardPreview() {
   );
 }
 
+/** A floating card in the hero: the outer div tilts it, the inner one bobs. */
+function Floating({ className, rotate, delay = "0s", children }: { className: string; rotate: number; delay?: string; children: React.ReactNode }) {
+  return (
+    <div aria-hidden="true" className={`absolute z-20 max-xl:hidden [@media(max-height:700px)]:hidden ${className}`} style={{ transform: `rotate(${rotate}deg)` }}>
+      <div className="animate-float motion-reduce:animate-none" style={{ animationDelay: delay }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function BrandBadge({ name }: { name: BrandName }) {
+  return (
+    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-[0_10px_24px_rgba(0,0,0,.14)] ring-1 ring-black/5">
+      <BrandLogo name={name} size={22} decorative />
+    </span>
+  );
+}
+
 /* ----------------------------------------------------------------- Page */
 
 export default function Landing() {
   return (
-    <div className="bg-white text-base text-copy-dark">
+    <div className="overflow-x-clip bg-paper pt-4 text-base text-coal max-sm:pt-3">
       <SmoothScroll />
       <SiteHeader />
 
-      {/* HERO — full-bleed background image filling the whole first screen (the glass header sits on top of it) */}
-      <section className="relative -mt-[68px] flex h-svh min-h-[640px] flex-col overflow-hidden bg-deep bg-[url(/hero-bg.svg)] bg-cover bg-center">
-        <div className="relative z-10 flex flex-col items-center gap-[clamp(14px,2.3vh,22px)] px-6 pt-[calc(68px+clamp(28px,6vh,64px))] text-center">
-          <a href="#features" className="inline-flex animate-rise items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1 pr-3 pl-1 text-[13px] font-medium text-[#D5EAE6] backdrop-blur hover:text-white motion-reduce:animate-none">
-            <span className="rounded-full bg-mint px-2 py-0.5 text-[11px] font-bold text-deep">New</span>
-            AI assistant that cites your own records
-            <Icon name="arrowRight" size={13} strokeWidth={2.4} />
-          </a>
-          <h1 className={`${jak} m-0 animate-rise text-[clamp(38px,min(6vw,8.2vh),80px)] leading-[1.04] font-extrabold tracking-[-0.045em] text-balance text-white motion-reduce:animate-none`} style={{ animationDelay: "60ms" }}>
-            Every project you build
-            <br className="max-sm:hidden" /> <span className="text-mint">remembered and secured.</span>
+      {/* HERO */}
+      <section className="grid-bg relative [--grid-line:rgb(0_0_0/0.045)]">
+        <div className="relative z-10 flex flex-col items-center gap-6 px-6 pt-[clamp(24px,4vh,44px)] text-center">
+          <h1 className={`${jak} m-0 max-w-[900px] animate-rise text-[clamp(40px,6.2vw,76px)] leading-[1.02] font-semibold tracking-[-0.05em] text-balance motion-reduce:animate-none`} style={{ animationDelay: "60ms" }}>
+            Every project you build, remembered and secured.
           </h1>
-          <p className="m-0 max-w-[640px] animate-rise text-[clamp(15px,min(1.5vw,2.2vh),19px)] leading-[1.6] text-pretty text-[#CFE6E1] motion-reduce:animate-none" style={{ animationDelay: "120ms" }}>
-            Track tasks and work sessions, keep env secrets in an encrypted vault, connect GitHub and ask AI where you left off — all from one developer dashboard.
-          </p>
-          <div className="flex animate-rise flex-wrap justify-center gap-3 motion-reduce:animate-none" style={{ animationDelay: "180ms" }}>
-            <Link href="/signup" className={`${jak} inline-flex h-[52px] items-center gap-2.5 rounded-xl bg-mint px-6 font-bold text-deep shadow-[0_10px_30px_rgba(143,227,214,.28)] transition hover:-translate-y-px hover:bg-white hover:text-deep`}>
-              Start Your Workspace
-              <Icon name="arrowRight" size={18} strokeWidth={2.2} />
-            </Link>
-            <a href="#how" className={`${jak} inline-flex h-[52px] items-center gap-2.5 rounded-xl border border-white/25 bg-white/5 px-6 font-semibold text-white backdrop-blur transition hover:bg-white/10 hover:text-white`}>
-              <Icon name="play" size={14} />
-              See how it works
-            </a>
-          </div>
-          <ul className="m-0 flex animate-rise list-none flex-wrap justify-center gap-x-5 gap-y-1.5 p-0 text-[13px] text-[#A9C8C3] motion-reduce:animate-none" style={{ animationDelay: "240ms" }}>
-            {["Free forever plan", "No credit card", "MFA on every account"].map((t) => (
-              <li key={t} className="flex items-center gap-1.5">
-                <Icon name="check" size={14} strokeWidth={2.6} className="text-mint" />
-                {t}
-              </li>
-            ))}
-          </ul>
         </div>
 
-        {/* Dashboard preview rising from the bottom edge, fading out */}
-        <div className="relative z-10 mt-[clamp(22px,4.5vh,48px)] flex min-h-0 flex-1 justify-center px-6 max-sm:px-3">
-          <div className="relative w-full max-w-[940px] animate-rise motion-reduce:animate-none" style={{ animationDelay: "300ms" }}>
-            <div aria-hidden="true" className="absolute top-2 left-[-180px] z-20 flex w-[196px] animate-float flex-col gap-3 rounded-2xl border border-sea-line bg-white p-4 shadow-[0_20px_44px_rgba(4,53,48,.14)] motion-reduce:animate-none max-xl:hidden [@media(max-height:720px)]:hidden">
-              <div className="flex items-start justify-between">
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-[13px] text-copy">Projects</span>
-                  <span className={`${jak} text-[26px] font-extrabold text-brand`}>12</span>
-                </div>
-                <span className="flex h-[38px] w-[38px] items-center justify-center rounded-[9px] bg-brand-50 text-brand">
-                  <Icon name="folder" size={17} />
-                </span>
-              </div>
-              <div className="h-px bg-[#EEF2F1]" />
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[13px] text-copy">Secrets encrypted</span>
-                <span className={`${jak} text-xl font-extrabold text-brand`}>38 / 38</span>
-              </div>
-            </div>
-            <div aria-hidden="true" className="absolute top-[-14px] right-[-200px] z-20 flex w-[220px] animate-float flex-col gap-2 rounded-2xl bg-brand p-[18px] ring-1 ring-mint/40 text-white shadow-[0_20px_44px_rgba(4,53,48,.25)] [animation-delay:-3s] motion-reduce:animate-none max-xl:hidden [@media(max-height:720px)]:hidden">
-              <span className="text-[13px] text-[#D2EEEA]">Resume my work</span>
-              <span className={`${jak} text-[30px] leading-none font-extrabold tracking-[-0.03em]`}>2h 14m</span>
-              <span className="text-[13px] font-semibold">Last session · Storefront API</span>
-              <span className="mt-1 rounded-lg bg-white/12 px-2.5 py-2 text-xs leading-snug text-[#E3F5F2]">Next: store processed webhook IDs before refunds</span>
-            </div>
-            <div aria-hidden="true" className="h-full [mask-image:linear-gradient(to_bottom,#000_55%,transparent)]">
+        {/* Framed dashboard with floating, tilted cards around it */}
+        <div className="relative z-10 mx-auto mt-[clamp(48px,8vh,80px)] w-full max-w-[1000px] px-6 max-sm:px-3">
+          <div className="relative animate-rise motion-reduce:animate-none" style={{ animationDelay: "260ms" }}>
+            <div className="h-[clamp(340px,56vh,480px)] overflow-hidden [mask-image:linear-gradient(to_bottom,#000_72%,transparent)]">
               <DashboardPreview />
             </div>
+
+            <Floating className="-top-6 -left-14" rotate={-4}>
+              <div className={`${float} flex items-center gap-2.5 rounded-full py-2 pr-4 pl-2`}>
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lime">
+                  <Icon name="lock" size={13} strokeWidth={2.4} />
+                </span>
+                <span className={`${jak} text-[15px] font-semibold`}>+3 secrets encrypted</span>
+              </div>
+            </Floating>
+
+            <Floating className="top-[104px] -left-24" rotate={-3} delay="-2s">
+              <div className={`${float} flex items-center gap-3 rounded-2xl px-4 py-3`}>
+                <BrandLogo name="github" size={28} decorative />
+                <span className="flex flex-col text-left">
+                  <span className="text-[14px] font-semibold">GitHub</span>
+                  <span className="text-[12px] text-smoke">4 commits synced</span>
+                </span>
+              </div>
+            </Floating>
+
+            <Floating className="top-[210px] -left-28" rotate={-7} delay="-4s">
+              <div className={`${float} flex w-[250px] flex-col gap-4 p-5 text-left`}>
+                <div className="flex items-center gap-3">
+                  <span className={`${jak} flex h-11 w-11 items-center justify-center rounded-full bg-lime text-[14px] font-bold`}>SF</span>
+                  <span className="flex flex-col">
+                    <span className={`${jak} text-[18px] font-semibold tracking-[-0.02em]`}>Storefront API</span>
+                    <span className="text-[12px] text-smoke">Last session · 2h 14m</span>
+                  </span>
+                </div>
+                <div className="flex items-center justify-between border-t border-black/6 pt-3">
+                  <span className="flex items-center gap-2 text-[14px] font-medium">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-lime">
+                      <Icon name="arrowRight" size={12} strokeWidth={2.6} />
+                    </span>
+                    Resume
+                  </span>
+                  <span className="font-mono text-[11px] text-smoke">SF-112</span>
+                </div>
+              </div>
+            </Floating>
+
+            <Floating className="-top-10 -right-20" rotate={6} delay="-3s">
+              <div className="relative">
+                <span className="absolute -top-4 -left-4 z-10">
+                  <BrandBadge name="supabase" />
+                </span>
+                <div className={`${float} flex w-[200px] flex-col gap-3 p-4 text-left`}>
+                  <span className="text-[13px] font-medium text-coal/80">Hours logged, last 6 months</span>
+                  <div className="flex h-[108px] items-end justify-between gap-2">
+                    {[
+                      ["Jul", 62],
+                      ["Aug", 88],
+                      ["Sep", 40],
+                      ["Oct", 72],
+                      ["Nov", 64],
+                      ["Dec", 34],
+                    ].map(([m, h]) => (
+                      <span key={m} className="flex flex-1 flex-col items-center gap-1.5">
+                        <span className="relative h-[88px] w-full rounded-full bg-grape-50">
+                          <span className="absolute inset-x-0 bottom-0 rounded-full bg-grape" style={{ height: `${h}%` }} />
+                        </span>
+                        <span className="text-[10px] text-smoke">{m}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </Floating>
+
+            <Floating className="top-[230px] -right-16" rotate={-2} delay="-1s">
+              <div className="relative">
+                <span className="absolute -right-4 -bottom-4 z-10">
+                  <BrandBadge name="claude" />
+                </span>
+                <div className={`${float} flex w-[230px] flex-col gap-3 p-4 text-left`}>
+                  <div className="flex">
+                    <Avatar initials="AL" bg="#D4F94C" />
+                    <span className="-ml-2.5">
+                      <Avatar initials="JK" bg="#C9AEFF" />
+                    </span>
+                    <span className="-ml-2.5">
+                      <Avatar initials="MR" bg="#FFD6A8" />
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-black/6 pt-3">
+                    <span className="text-[15px] text-coal/80">Share with your team</span>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lime">
+                      <Icon name="send" size={12} strokeWidth={2.4} />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </Floating>
           </div>
         </div>
 
-        {/* Integrations — last row of the first screen, an endless left→right marquee */}
-        <div className="relative z-20 border-t border-sea-line bg-white">
-          <div className="group mx-auto max-w-[1240px] overflow-hidden py-[clamp(14px,2.6vh,24px)] [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
-            <ul aria-label="Integrations" className="sr-only">
-              {INTEGRATIONS.map(([key, name]) => (
-                <li key={key}>{name}</li>
-              ))}
-            </ul>
-            {/* Two identical halves; shifting by -50% → 0 loops seamlessly */}
-            <div aria-hidden className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none">
-              {[0, 1].map((half) => (
-                <div key={half} className="flex shrink-0 items-center gap-14 pr-14 max-sm:gap-9 max-sm:pr-9">
-                  {[...INTEGRATIONS, ...INTEGRATIONS].map(([key, name], i) => (
-                    <span key={`${key}-${i}`} className={`${jak} inline-flex items-center gap-2.5 text-[17px] font-bold whitespace-nowrap text-[#2C3E3C]`}>
-                      <BrandLogo name={key} size={26} decorative />
-                      {name}
-                    </span>
-                  ))}
-                </div>
-              ))}
+        {/* Integrations — an endless left→right marquee */}
+        <div className="relative z-20 px-6 pb-6 max-sm:px-3">
+          <div className="group mx-auto flex max-w-[1200px] items-center gap-6 overflow-hidden rounded-full bg-white px-8 py-5 shadow-[0_12px_30px_rgba(0,0,0,.05)] ring-1 ring-black/5 max-md:rounded-3xl max-md:px-4">
+            <span className="flex-none text-[13px] font-medium text-smoke max-md:hidden">Works with</span>
+            <div className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
+              <ul aria-label="Integrations" className="sr-only">
+                {INTEGRATIONS.map(([key, name]) => (
+                  <li key={key}>{name}</li>
+                ))}
+              </ul>
+              {/* Two identical halves; shifting by -50% → 0 loops seamlessly */}
+              <div aria-hidden className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none">
+                {[0, 1].map((half) => (
+                  <div key={half} className="flex shrink-0 items-center gap-12 pr-12 max-sm:gap-9 max-sm:pr-9">
+                    {[...INTEGRATIONS, ...INTEGRATIONS].map(([key, name], i) => (
+                      <span key={`${key}-${i}`} className={`${jak} inline-flex items-center gap-2.5 text-[16px] font-semibold whitespace-nowrap text-coal/80`}>
+                        <BrandLogo name={key} size={24} decorative />
+                        {name}
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Everything below the hero sits on grid paper */}
-      <div className="grid-bg">
       {/* FEATURES */}
-      <section id="features" className="mx-auto flex max-w-[1240px] flex-col gap-14 px-6 py-24 max-sm:py-16">
-        <SectionHeading eyebrow="Features" title="Everything You Need To" accent="Ship Again" sub="One workspace for the context that usually lives in ten different tabs." />
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-6">
+      <section id="features" className="mx-auto flex max-w-[1240px] flex-col gap-14 px-6 py-24 max-sm:px-3 max-sm:py-16">
+        <SectionHeading eyebrow="Features" title="Everything you need to" accent="ship again" sub="One workspace for the context that usually lives in ten different tabs." />
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(340px,100%),1fr))] gap-5">
           {FEATURES.map((f) => (
-            <article key={f.title} className="group flex flex-col overflow-hidden rounded-[20px] border border-sea-line bg-white transition duration-300 hover:-translate-y-1 hover:border-[#CFE3DE] hover:shadow-[0_22px_48px_rgba(4,53,48,.10)]">
-              <div aria-hidden="true" className="flex h-[200px] items-center justify-center p-6" style={{ background: f.bg }}>
-                <div className="flex w-full max-w-[290px] flex-col gap-2 rounded-xl bg-white p-3.5 text-xs shadow-[0_12px_30px_rgba(4,53,48,.12)] transition duration-300 group-hover:scale-[1.03]">
-                  <span className="self-start rounded-[5px] px-2 py-[3px] text-[10px] font-extrabold tracking-[.06em]" style={{ background: f.tag[0], color: f.tag[1] }}>
+            <article key={f.title} className={`${card} group flex flex-col overflow-hidden p-2 transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_rgba(0,0,0,.09)]`}>
+              <div aria-hidden="true" className="flex h-[200px] items-center justify-center rounded-[22px] bg-paper p-6">
+                <div className="flex w-full max-w-[290px] flex-col gap-2 rounded-2xl bg-white p-3.5 text-xs shadow-[0_14px_30px_rgba(0,0,0,.08)] transition duration-300 group-hover:scale-[1.03] group-hover:-rotate-1">
+                  <span className="self-start rounded-full px-2.5 py-[3px] text-[10px] font-bold tracking-[.06em]" style={{ background: f.tag[0], color: f.tag[1] }}>
                     {f.tag[2]}
                   </span>
                   {f.rows.map(([a, b]) => (
-                    <div key={a} className="flex justify-between gap-2.5 border-t border-[#F0F4F3] pt-2">
-                      <span className="truncate font-semibold text-ink">{a}</span>
-                      <span className="font-mono text-[11px] whitespace-nowrap text-[#6B7C7A]">{b}</span>
+                    <div key={a} className="flex justify-between gap-2.5 border-t border-black/5 pt-2">
+                      <span className="truncate font-medium text-coal">{a}</span>
+                      <span className="font-mono text-[11px] whitespace-nowrap text-smoke">{b}</span>
                     </div>
                   ))}
                 </div>
               </div>
-              <div className="flex flex-col gap-2 px-6 pt-5 pb-6">
-                <h3 className={`${jak} m-0 flex items-center gap-3 text-xl font-bold tracking-[-0.02em]`}>
-                  <span className="flex h-[52px] w-[52px] flex-none items-center justify-center rounded-2xl transition duration-300 group-hover:-rotate-6 group-hover:scale-110" style={{ background: f.bg }}>
-                    <FeatureArt name={f.art} size={40} />
+              <div className="flex flex-col gap-2 px-5 pt-5 pb-5">
+                <h3 className={`${jak} m-0 flex items-center gap-3 text-xl font-semibold tracking-[-0.03em]`}>
+                  <span className="flex h-[48px] w-[48px] flex-none items-center justify-center rounded-full bg-paper transition duration-300 group-hover:-rotate-6 group-hover:bg-lime">
+                    <FeatureArt name={f.art} size={34} />
                   </span>
                   {f.title}
                 </h3>
-                <p className="m-0 text-[15px] leading-relaxed text-copy">{f.body}</p>
+                <p className="m-0 text-[15px] leading-relaxed text-smoke">{f.body}</p>
               </div>
             </article>
           ))}
@@ -435,18 +495,21 @@ export default function Landing() {
       </section>
 
       {/* AI SPOTLIGHT */}
-      <section className="grid-bg border-y border-sea-line bg-[#F7FAF9]">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-16 px-6 py-24 max-lg:gap-12 max-sm:py-16">
+      <section className="px-6 max-sm:px-3">
+        <div className={`${card} mx-auto flex max-w-[1240px] flex-wrap items-center gap-16 px-14 py-16 max-lg:gap-12 max-lg:px-8 max-sm:px-5 max-sm:py-10`}>
           <div className="flex flex-[1_1_420px] flex-col gap-5">
-            <span className="self-start rounded-full bg-warn-50 px-3 py-[5px] text-xs font-bold tracking-[.1em] text-warn uppercase">AI project assistant</span>
-            <h2 className={`${jak} m-0 text-[clamp(32px,4vw,46px)] leading-[1.08] font-extrabold tracking-[-0.04em] text-balance`}>
-              Ask “where did I stop?” <span className="text-brand">and get a real answer.</span>
+            <span className="inline-flex items-center gap-2 self-start rounded-full bg-grape-50 px-3.5 py-1.5 text-[13px] font-medium text-[#6B21D8]">
+              <Icon name="sparkles" size={14} />
+              AI project assistant
+            </span>
+            <h2 className={`${jak} m-0 text-[clamp(32px,4vw,48px)] leading-[1.06] font-semibold tracking-[-0.045em] text-balance`}>
+              Ask “where did I stop?” <span className="text-smoke">and get a real answer.</span>
             </h2>
-            <p className="m-0 text-lg leading-[1.65] text-copy">DevVault retrieves only what&apos;s relevant from one project — sessions, tasks, docs and commits — and shows you exactly where each fact came from.</p>
+            <p className="m-0 text-[17px] leading-[1.65] text-smoke">DevVault retrieves only what&apos;s relevant from one project — sessions, tasks, docs and commits — and shows you exactly where each fact came from.</p>
             <ul className="m-0 flex list-none flex-col gap-3.5 p-0">
               {AI_POINTS.map((p) => (
-                <li key={p} className="flex items-start gap-3 text-[#2C3E3C]">
-                  <span className="mt-px flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand text-white">
+                <li key={p} className="flex items-start gap-3 text-coal">
+                  <span className="mt-px flex h-6 w-6 flex-none items-center justify-center rounded-full bg-lime">
                     <Icon name="check" size={13} strokeWidth={3} />
                   </span>
                   {p}
@@ -454,36 +517,36 @@ export default function Landing() {
               ))}
             </ul>
           </div>
-          <div aria-hidden="true" className="relative flex flex-[1_1_480px] flex-col gap-4 rounded-[22px] border border-sea-line bg-white p-[26px] text-sm shadow-[0_30px_70px_rgba(4,53,48,.12)] max-sm:p-4">
-            <div className="flex items-center gap-2.5 border-b border-[#EEF2F1] pb-3.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand text-[11px] font-extrabold text-white">SF</span>
-              <span className="font-bold">Storefront API</span>
-              <span className="ml-auto rounded-md bg-success-50 px-2 py-[3px] text-xs font-semibold text-success">Scoped to this project</span>
+          <div aria-hidden="true" className="relative flex flex-[1_1_480px] flex-col gap-4 rounded-[24px] bg-paper p-6 text-sm max-sm:p-4">
+            <div className="flex items-center gap-2.5 border-b border-black/6 pb-3.5">
+              <span className={`${jak} flex h-8 w-8 items-center justify-center rounded-full bg-lime text-[11px] font-bold`}>SF</span>
+              <span className="font-semibold">Storefront API</span>
+              <span className="ml-auto rounded-full bg-white px-2.5 py-1 text-xs font-medium text-coal/70">Scoped to this project</span>
             </div>
-            <div className="max-w-[80%] self-end rounded-[14px_14px_4px_14px] bg-brand px-[15px] py-[11px] text-white">Which APIs are done, and what&apos;s next?</div>
-            <div className="flex flex-col gap-2.5 rounded-[14px] border border-sea-line bg-[#F7FAF9] p-4">
-              <span className="self-start rounded-[5px] bg-line-soft px-2 py-[3px] text-[11px] font-bold tracking-[.05em] text-ink-2">FROM YOUR RECORDS</span>
+            <div className="max-w-[80%] self-end rounded-[18px_18px_4px_18px] bg-coal px-4 py-3 text-white">Which APIs are done, and what&apos;s next?</div>
+            <div className="flex flex-col gap-2.5 rounded-[18px] bg-white p-4">
+              <span className="self-start rounded-full bg-paper px-2.5 py-[3px] text-[10px] font-bold tracking-[.06em] text-coal/70">FROM YOUR RECORDS</span>
               <span className="leading-relaxed">
-                Completed: <strong>/auth</strong>, <strong>/products</strong>, <strong>/orders</strong> (idempotency in review). <span className="text-xs font-bold text-brand">[1] [2]</span>
+                Completed: <strong>/auth</strong>, <strong>/products</strong>, <strong>/orders</strong> (idempotency in review). <span className="text-xs font-bold text-grape">[1] [2]</span>
               </span>
             </div>
-            <div className="flex flex-col gap-2.5 rounded-[14px] border border-warn-line bg-warn-25 p-4">
-              <span className="self-start rounded-[5px] bg-warn-50 px-2 py-[3px] text-[11px] font-bold tracking-[.05em] text-warn">SUGGESTION · NOT YET VERIFIED</span>
+            <div className="flex flex-col gap-2.5 rounded-[18px] bg-lime-50 p-4 ring-1 ring-lime">
+              <span className="self-start rounded-full bg-lime px-2.5 py-[3px] text-[10px] font-bold tracking-[.06em]">SUGGESTION · NOT YET VERIFIED</span>
               <span className="leading-relaxed">
                 Finish <strong>/refunds</strong> next — it&apos;s blocking QA for the v1.0 milestone.
               </span>
             </div>
             <div className="flex flex-wrap gap-2 text-xs">
-              <span className="rounded-full border border-sea-line px-2.5 py-1">
-                <b className="text-brand">1</b> Doc · API.md
+              <span className="rounded-full bg-white px-3 py-1">
+                <b className="text-grape">1</b> Doc · API.md
               </span>
-              <span className="rounded-full border border-sea-line px-2.5 py-1">
-                <b className="text-brand">2</b> Task · SF-112
+              <span className="rounded-full bg-white px-3 py-1">
+                <b className="text-grape">2</b> Task · SF-112
               </span>
             </div>
-            <div className="flex items-center gap-2.5 rounded-xl border border-[#D5E0DE] py-2 pr-2 pl-3.5 text-[#8A9997]">
+            <div className="flex items-center gap-2.5 rounded-full bg-white py-1.5 pr-1.5 pl-4 text-smoke">
               <span className="flex-1">Ask about this project…</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-lime text-coal">
                 <Icon name="send" size={14} />
               </span>
             </div>
@@ -492,176 +555,176 @@ export default function Landing() {
       </section>
 
       {/* SECURITY */}
-      <section id="security" className="mx-auto flex max-w-[1240px] flex-wrap items-stretch gap-16 px-6 py-24 max-lg:gap-12 max-sm:py-16">
-        <div aria-hidden="true" className="flex flex-[1_1_440px] flex-col gap-2.5 rounded-[22px] bg-[#0B2A27] p-[26px] text-[13px] text-[#E2E8F0] shadow-[0_30px_70px_rgba(4,53,48,.25)] max-sm:p-4">
-          <div className="flex items-center justify-between pb-2">
-            <span className={`${jak} text-base font-bold text-white`}>Vault audit log</span>
-            <span className="inline-flex items-center gap-1.5 text-xs text-mint">
-              <span className="h-[7px] w-[7px] animate-pulse rounded-full bg-mint" />
-              Live
-            </span>
-          </div>
-          {AUDIT.map(([a, k, w, c]) => (
-            <div key={k} className="flex flex-1 items-center gap-3 rounded-xl border border-deep-line bg-[#0F3631] px-3.5 py-3">
-              <span className="h-[9px] w-[9px] flex-none rounded-full" style={{ background: c }} />
-              <span className="min-w-0 flex-1 truncate">
-                <strong className="font-semibold text-white">{a}</strong> <span className="font-mono text-xs text-[#C6DEDA]">{k}</span>
+      <section id="security" className="px-6 py-24 max-sm:px-3 max-sm:py-16">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-stretch gap-14 rounded-[36px] bg-coal px-14 py-16 text-white max-lg:gap-10 max-lg:px-8 max-sm:px-5 max-sm:py-10">
+          <div aria-hidden="true" className="flex flex-[1_1_420px] flex-col gap-2.5 rounded-[24px] bg-coal-2 p-6 text-[13px] ring-1 ring-coal-line max-sm:p-4">
+            <div className="flex items-center justify-between pb-2">
+              <span className={`${jak} text-base font-semibold`}>Vault audit log</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-lime/10 px-2.5 py-1 text-xs text-lime">
+                <span className="h-[7px] w-[7px] animate-pulse rounded-full bg-lime" />
+                Live
               </span>
-              <span className="text-xs whitespace-nowrap text-[#A9C8C3]">{w}</span>
             </div>
-          ))}
-        </div>
-        <div className="@container flex flex-[1.2_1_480px] flex-col justify-center gap-6">
-          <span className="self-start rounded-full bg-brand-50 px-3 py-[5px] text-xs font-bold tracking-[.1em] text-brand uppercase">Security by default</span>
-          {/* Font scales with the column width (cqi) so the first line always fits on one line. */}
-          <h2 className={`${jak} m-0 text-[clamp(28px,7cqi,46px)] leading-[1.08] font-extrabold tracking-[-0.04em]`}>
-            Built like a password manager,
-            <br />
-            <span className="text-brand">not a to-do app.</span>
-          </h2>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-3">
-            {SECURITY.map(([Ic, t, d]) => (
-              <div key={t} className="flex flex-col gap-2 rounded-2xl border border-sea-line bg-white p-4">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand">
-                  <Ic size={20} strokeWidth={2} aria-hidden="true" />
+            {AUDIT.map(([a, k, w, c]) => (
+              <div key={k} className="flex flex-1 items-center gap-3 rounded-2xl bg-white/[.04] px-4 py-3 ring-1 ring-white/6">
+                <span className="h-[9px] w-[9px] flex-none rounded-full" style={{ background: c }} />
+                <span className="min-w-0 flex-1 truncate">
+                  <strong className="font-semibold">{a}</strong> <span className="font-mono text-xs text-white/60">{k}</span>
                 </span>
-                <span className={`${jak} text-base font-bold`}>{t}</span>
-                <span className="text-sm leading-normal text-copy">{d}</span>
+                <span className="text-xs whitespace-nowrap text-white/50">{w}</span>
               </div>
             ))}
+          </div>
+          <div className="@container flex flex-[1.2_1_480px] flex-col justify-center gap-6">
+            <span className="inline-flex items-center gap-2 self-start rounded-full bg-white/8 px-3.5 py-1.5 text-[13px] font-medium text-white/80 ring-1 ring-white/10">
+              <span className="h-2 w-2 rounded-full bg-lime" />
+              Security by default
+            </span>
+            {/* Font scales with the column width (cqi) so the first line always fits on one line. */}
+            <h2 className={`${jak} m-0 text-[clamp(28px,7cqi,48px)] leading-[1.06] font-semibold tracking-[-0.045em]`}>
+              Built like a password manager,
+              <br />
+              <span className="text-lime">not a to-do app.</span>
+            </h2>
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-3">
+              {SECURITY.map(([Ic, t, d]) => (
+                <div key={t} className="flex flex-col gap-2 rounded-[20px] bg-white/[.04] p-4 ring-1 ring-white/8">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-lime text-coal">
+                    <Ic size={18} strokeWidth={2.2} aria-hidden="true" />
+                  </span>
+                  <span className={`${jak} text-base font-semibold`}>{t}</span>
+                  <span className="text-sm leading-normal text-white/60">{d}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
       {/* HOW */}
-      <section id="how" className="border-t border-sea-line">
-        <div className="mx-auto flex max-w-[1240px] flex-col gap-14 px-6 py-24 max-sm:py-16">
-          <SectionHeading eyebrow="How it works" title="Up And Running In" accent="Four Steps" sub="From sign-up to your first “where did I stop?” in a few minutes." />
-          <div className="flex flex-wrap items-center gap-12">
-            <div aria-hidden="true" className="flex flex-[1_1_460px] justify-center rounded-3xl bg-sea p-10 max-sm:p-5">
-              <div className="flex w-full max-w-[400px] flex-col gap-3.5 rounded-2xl bg-white p-[22px] text-[13px] shadow-[0_20px_48px_rgba(4,53,48,.12)]">
-                <div className="flex items-center gap-3">
-                  <span className={`${jak} flex h-[42px] w-[42px] items-center justify-center rounded-[10px] bg-brand font-extrabold text-white`}>SF</span>
-                  <div>
-                    <div className="text-[15px] font-bold">Storefront API</div>
-                    <div className="text-[#6B7C7A]">Next.js · Mongoose · MongoDB</div>
+      <section id="how" className="mx-auto flex max-w-[1240px] flex-col gap-14 px-6 pb-24 max-sm:px-3 max-sm:pb-16">
+        <SectionHeading eyebrow="How it works" title="Up and running in" accent="four steps" sub="From sign-up to your first “where did I stop?” in a few minutes." />
+        <div className="flex flex-wrap items-center gap-12">
+          <div aria-hidden="true" className="relative flex flex-[1_1_460px] justify-center overflow-hidden rounded-[32px] bg-lime p-12 max-sm:p-5">
+            <div className="flex w-full max-w-[400px] -rotate-2 flex-col gap-3.5 rounded-[24px] bg-white p-6 text-[13px] shadow-[0_24px_50px_rgba(0,0,0,.12)]">
+              <div className="flex items-center gap-3">
+                <span className={`${jak} flex h-[44px] w-[44px] items-center justify-center rounded-full bg-coal font-bold text-lime`}>SF</span>
+                <div>
+                  <div className="text-[15px] font-semibold">Storefront API</div>
+                  <div className="text-smoke">Next.js · Mongoose · MongoDB</div>
+                </div>
+                <span className="ml-auto rounded-full bg-lime px-2.5 py-1 text-[11px] font-bold">Active</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {[["Progress", "68%"], ["Open tasks", "7"], ["Secrets", "6"]].map(([l, v]) => (
+                  <div key={l} className="rounded-2xl bg-paper p-3">
+                    <div className="text-[11px] text-smoke">{l}</div>
+                    <div className={`${jak} text-[18px] font-semibold`}>{v}</div>
                   </div>
-                  <span className="ml-auto rounded-md bg-brand-50 px-2 py-[3px] text-[11px] font-bold text-brand">Active</span>
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {[["Progress", "68%"], ["Open tasks", "7"], ["Secrets", "6"]].map(([l, v]) => (
-                    <div key={l} className="rounded-[9px] bg-[#F7FAF9] p-2.5">
-                      <div className="text-[11px] text-[#6B7C7A]">{l}</div>
-                      <div className="text-[17px] font-extrabold">{v}</div>
-                    </div>
-                  ))}
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-[#EEF2F1]">
-                  <div className="h-2 w-[68%] rounded-full bg-success-500" />
-                </div>
-                <div className="rounded-[10px] border border-warn-line bg-warn-25 p-3 leading-normal">
-                  <strong className="text-warn">Next step:</strong> store processed webhook IDs before issuing refunds.
-                </div>
+                ))}
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-grape-50">
+                <div className="h-2 w-[68%] rounded-full bg-grape" />
+              </div>
+              <div className="rounded-2xl bg-paper p-3 leading-normal">
+                <strong>Next step:</strong> store processed webhook IDs before issuing refunds.
               </div>
             </div>
-            <ol className="m-0 flex flex-[1_1_420px] list-none flex-col p-0">
-              {STEPS.map(([t, d], i) => (
-                <li key={t} className="relative flex items-start gap-[18px] pb-8 last:pb-0">
-                  {i < STEPS.length - 1 && <span aria-hidden="true" className="absolute top-[52px] bottom-1 left-[22px] w-0.5 rounded bg-[#D7E7E3]" />}
-                  <span className={`${jak} relative flex h-[46px] w-[46px] flex-none items-center justify-center rounded-xl bg-brand-50 text-lg font-extrabold text-brand ring-4 ring-white`}>{i + 1}</span>
-                  <div className="flex flex-col gap-1 pt-1">
-                    <h3 className={`${jak} m-0 text-xl font-bold`}>{t}</h3>
-                    <p className="m-0 text-[15px] leading-relaxed text-copy">{d}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
           </div>
+          <ol className="m-0 flex flex-[1_1_420px] list-none flex-col gap-3 p-0">
+            {STEPS.map(([t, d], i) => (
+              <li key={t} className={`${card} flex items-start gap-[18px] rounded-[24px] p-5`}>
+                <span className={`${jak} flex h-[46px] w-[46px] flex-none items-center justify-center rounded-full text-lg font-semibold ${i === 0 ? "bg-lime text-coal" : "bg-coal text-lime"}`}>{i + 1}</span>
+                <div className="flex flex-col gap-1 pt-0.5">
+                  <h3 className={`${jak} m-0 text-[19px] font-semibold tracking-[-0.02em]`}>{t}</h3>
+                  <p className="m-0 text-[15px] leading-relaxed text-smoke">{d}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
       {/* BEFORE / AFTER */}
-      <section className="grid-bg border-y border-sea-line bg-[#F7FAF9]">
-        <div className="mx-auto flex max-w-[1240px] flex-col gap-10 px-6 py-16 max-sm:py-12">
-          <SectionHeading eyebrow="The project switch" title="Your Day," accent="Before And After" sub="Same project, same developer. Very different first hour." />
-          <div className="overflow-x-auto rounded-3xl shadow-[0_24px_56px_rgba(4,53,48,.09)]">
-            <div className="grid min-w-[860px] grid-cols-[200px_minmax(0,1fr)_minmax(0,1fr)] overflow-hidden rounded-3xl border border-sea-line bg-white">
-              <div className="flex items-center border-b border-[#EEF2F1] px-6 py-4">
-                <span className="text-xs font-bold tracking-[.08em] text-[#5A6B69] uppercase">When you switch back</span>
+      <section className="mx-auto flex max-w-[1240px] flex-col gap-12 px-6 pb-24 max-sm:px-3 max-sm:pb-16">
+        <SectionHeading eyebrow="The project switch" title="Your day," accent="before and after" sub="Same project, same developer. Very different first hour." />
+        <div className={`${card} overflow-x-auto p-2`}>
+          <div className="grid min-w-[860px] grid-cols-[200px_minmax(0,1fr)_minmax(0,1fr)] overflow-hidden rounded-[22px]">
+            <div className="flex items-center border-b border-black/6 px-6 py-4">
+              <span className="text-xs font-semibold tracking-[.08em] text-smoke uppercase">When you switch back</span>
+            </div>
+            <div className="flex items-center gap-3 border-b border-l border-black/6 px-6 py-4">
+              <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-paper text-smoke">
+                <Icon name="board" size={16} />
+              </span>
+              <div className="flex flex-col">
+                <span className={`${jak} text-[17px] font-semibold text-coal/70`}>Without DevVault</span>
+                <span className="text-[13px] text-smoke">Ten tabs and a fuzzy memory</span>
               </div>
-              <div className="flex items-center gap-3 border-b border-l border-[#EEF2F1] px-6 py-4">
-                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-[#F2F4F5] text-[#64748B]">
-                  <Icon name="board" size={17} />
-                </span>
-                <div className="flex flex-col">
-                  <span className={`${jak} text-[17px] font-bold text-copy`}>Without DevVault</span>
-                  <span className="text-[13px] text-[#5A6B69]">Ten tabs and a fuzzy memory</span>
+            </div>
+            <div className="flex items-center gap-3 rounded-t-[18px] bg-coal px-6 py-4 text-white">
+              <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-lime text-coal">
+                <Icon name="lock" size={16} strokeWidth={2.2} />
+              </span>
+              <div className="flex flex-col">
+                <span className={`${jak} text-[17px] font-semibold`}>With DevVault</span>
+                <span className="text-[13px] text-white/60">One workspace that remembers</span>
+              </div>
+            </div>
+            {COMPARE.map(([topic, before, after, feature], i) => (
+              <div key={topic} className="contents">
+                <div className="flex items-center gap-2.5 border-b border-black/6 px-6 py-4">
+                  <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-paper font-mono text-[11px] font-semibold">0{i + 1}</span>
+                  <span className={`${jak} text-[15px] font-semibold`}>{topic}</span>
+                </div>
+                <div className="flex items-start gap-2.5 border-b border-l border-black/6 px-6 py-4">
+                  <span className="mt-0.5 flex h-4.5 w-4.5 flex-none items-center justify-center rounded-full bg-danger-50 text-danger">
+                    <Icon name="x" size={9} strokeWidth={3.2} />
+                  </span>
+                  <span className="text-sm leading-normal text-smoke">{before}</span>
+                </div>
+                <div className="flex items-start gap-2.5 border-b border-black/6 bg-lime-50 px-6 py-4">
+                  <span className="mt-0.5 flex h-4.5 w-4.5 flex-none items-center justify-center rounded-full bg-coal text-lime">
+                    <Icon name="check" size={10} strokeWidth={3.2} />
+                  </span>
+                  <span className="text-sm leading-normal font-medium">
+                    {after}{" "}
+                    <span className="ml-0.5 inline-block rounded-full bg-lime px-2 align-[1px] text-[11px] leading-5 font-semibold whitespace-nowrap">{feature}</span>
+                  </span>
                 </div>
               </div>
-              <div className="flex items-center gap-3 border-b border-[#0A6E62] bg-brand px-6 py-4 text-white">
-                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-[10px] bg-white text-brand">
-                  <Icon name="lock" size={17} strokeWidth={2.2} />
-                </span>
-                <div className="flex flex-col">
-                  <span className={`${jak} text-[17px] font-bold`}>With DevVault</span>
-                  <span className="text-[13px] text-[#D2EEEA]">One workspace that remembers</span>
-                </div>
+            ))}
+            <div className="flex items-center px-6 py-5">
+              <span className={`${jak} text-base font-semibold`}>The result</span>
+            </div>
+            <div className="flex flex-col gap-2 border-l border-black/6 px-6 py-5">
+              <span className={`${jak} text-lg font-semibold tracking-[-0.02em] text-danger`}>The first hour, gone</span>
+              <div className="flex flex-wrap gap-1.5">
+                {["slack", "notes.txt", ".env.local", "git log", "your memory"].map((t) => (
+                  <span key={t} className="rounded-full border border-dashed border-black/20 px-2.5 py-0.5 font-mono text-[11px] text-smoke">
+                    {t}
+                  </span>
+                ))}
               </div>
-              {COMPARE.map(([topic, before, after, feature], i) => (
-                <div key={topic} className="contents">
-                  <div className="flex items-center gap-2.5 border-b border-[#EEF2F1] px-6 py-3.5">
-                    <span className="flex h-6.5 w-6.5 flex-none items-center justify-center rounded-lg bg-brand-50 font-mono text-[11px] font-semibold text-brand">0{i + 1}</span>
-                    <span className={`${jak} text-[15px] font-bold`}>{topic}</span>
-                  </div>
-                  <div className="flex items-start gap-2.5 border-b border-l border-[#EEF2F1] px-6 py-3.5">
-                    <span className="mt-0.5 flex h-4.5 w-4.5 flex-none items-center justify-center rounded-full bg-danger-50 text-danger">
-                      <Icon name="x" size={9} strokeWidth={3.2} />
-                    </span>
-                    <span className="text-sm leading-normal text-ink-3">{before}</span>
-                  </div>
-                  <div className="flex items-start gap-2.5 border-b border-[#DCEBE8] bg-brand-25 px-6 py-3.5">
-                    <span className="mt-0.5 flex h-4.5 w-4.5 flex-none items-center justify-center rounded-full bg-brand text-white">
-                      <Icon name="check" size={10} strokeWidth={3.2} />
-                    </span>
-                    <span className="text-sm leading-normal font-medium">
-                      {after}{" "}
-                      <span className="ml-0.5 inline-block rounded-md border border-[#CDE6E1] bg-white px-1.5 align-[1px] text-[11px] leading-4.5 font-semibold whitespace-nowrap text-brand">{feature}</span>
-                    </span>
-                  </div>
-                </div>
-              ))}
-              <div className="flex items-center bg-[#FAFBFB] px-6 py-4">
-                <span className={`${jak} text-base font-extrabold`}>The result</span>
-              </div>
-              <div className="flex flex-col gap-2 border-l border-[#EEF2F1] bg-[#FAFBFB] px-6 py-4">
-                <span className={`${jak} text-lg font-extrabold tracking-[-0.02em] text-danger`}>The first hour, gone</span>
-                <div className="flex flex-wrap gap-1.5">
-                  {["slack", "notes.txt", ".env.local", "git log", "your memory"].map((t) => (
-                    <span key={t} className="rounded-md border border-dashed border-[#CBD5E1] bg-white px-2 py-0.5 font-mono text-[11px] text-[#5A6B69]">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-deep px-6 py-4 text-white">
-                <span className={`${jak} text-lg font-extrabold tracking-[-0.02em] text-mint`}>Back to coding in minutes</span>
-                <Link href="/signup" className="inline-flex h-9 items-center gap-2 rounded-[9px] bg-white px-3.5 text-[13px] font-bold text-brand transition hover:bg-[#E7F4F2]">
-                  Try it on your next switch
-                  <Icon name="arrowRight" size={14} strokeWidth={2.4} />
-                </Link>
-              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-b-[18px] bg-coal px-6 py-5 text-white">
+              <span className={`${jak} text-lg font-semibold tracking-[-0.02em] text-lime`}>Back to coding in minutes</span>
+              <Link href="/signup" className="inline-flex h-10 items-center gap-2 rounded-full bg-lime px-4 text-[13px] font-semibold text-coal transition hover:bg-white hover:text-coal">
+                Try it on your next switch
+                <Icon name="arrowRight" size={14} strokeWidth={2.4} />
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
       {/* PERSONAS */}
-      <section className="mx-auto flex max-w-[1240px] flex-col gap-14 px-6 py-24 max-sm:py-16">
-        <SectionHeading eyebrow="Who it's for" title="Made For" accent="How You Build" sub="Whether it's one side project or a dozen client repos." />
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-6">
+      <section className="mx-auto flex max-w-[1240px] flex-col gap-14 px-6 pb-24 max-sm:px-3 max-sm:pb-16">
+        <SectionHeading eyebrow="Who it's for" title="Made for" accent="how you build" sub="Whether it's one side project or a dozen client repos." />
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-5">
           {PERSONAS.map((p) => (
-            <article key={p.title} className="group flex flex-col overflow-hidden rounded-[22px] border border-sea-line bg-white transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_48px_rgba(4,53,48,.12)]">
-              <div className="relative h-[210px] overflow-hidden bg-sea">
+            <article key={p.title} className={`${card} group flex flex-col overflow-hidden p-2 transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_rgba(0,0,0,.09)]`}>
+              <div className="relative h-[220px] overflow-hidden rounded-[22px] bg-paper">
                 <Image
                   src={p.img}
                   alt={p.alt}
@@ -670,18 +733,17 @@ export default function Landing() {
                   className="object-cover transition duration-700 group-hover:scale-105"
                   style={{ objectPosition: p.pos }}
                 />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#021E1B]/45 via-transparent to-transparent" />
-                <span className={`absolute top-4 left-4 rounded-full px-3 py-1 text-xs font-bold shadow-sm ${p.planStyle}`}>{p.plan}</span>
+                <span className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-semibold shadow-sm ${p.planStyle}`}>{p.plan}</span>
               </div>
-              <div className="flex flex-1 flex-col gap-3 p-7 max-sm:p-6">
-                <h3 className={`${jak} m-0 text-[22px] font-bold tracking-[-0.02em]`}>{p.title}</h3>
-                <p className="m-0 text-[15px] leading-relaxed text-copy">{p.body}</p>
+              <div className="flex flex-1 flex-col gap-3 p-5">
+                <h3 className={`${jak} m-0 text-[22px] font-semibold tracking-[-0.03em]`}>{p.title}</h3>
+                <p className="m-0 text-[15px] leading-relaxed text-smoke">{p.body}</p>
                 <div className="mt-auto flex flex-wrap gap-2 pt-3">
-                {p.tags.map((g) => (
-                  <span key={g} className="rounded-full bg-[#F2F6F5] px-[11px] py-[5px] text-[13px] font-medium text-[#2C3E3C]">
-                    {g}
-                  </span>
-                ))}
+                  {p.tags.map((g) => (
+                    <span key={g} className="rounded-full bg-paper px-3 py-[5px] text-[13px] font-medium">
+                      {g}
+                    </span>
+                  ))}
                 </div>
               </div>
             </article>
@@ -690,91 +752,84 @@ export default function Landing() {
       </section>
 
       {/* PRICING */}
-      <section id="pricing" className="grid-bg grid-bg-dark bg-deep text-white">
-        <div className="mx-auto flex max-w-[1240px] flex-col items-center gap-14 px-6 py-24 max-sm:py-16">
-          <SectionHeading dark eyebrow="Pricing" title="Simple, Flat" accent="Monthly Pricing" sub="Start free. Upgrade when your projects do." />
-          <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] items-stretch gap-[22px]">
-            {PLANS.map((p) => (
-              <article
-                key={p.name}
-                className={`relative flex flex-col gap-5 rounded-[22px] p-8 max-sm:p-6 ${p.hi ? "bg-white text-copy-dark shadow-[0_30px_70px_rgba(0,0,0,.3)] ring-2 ring-mint lg:-my-3 lg:py-11" : "border border-deep-line bg-deep-2 text-white"}`}
+      <section id="pricing" className="mx-auto flex max-w-[1240px] flex-col items-center gap-14 px-6 pb-24 max-sm:px-3 max-sm:pb-16">
+        <SectionHeading eyebrow="Pricing" title="Simple, flat" accent="monthly pricing" sub="Start free. Upgrade when your projects do." />
+        <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] items-stretch gap-5">
+          {PLANS.map((p) => (
+            <article key={p.name} className={`relative flex flex-col gap-5 rounded-[28px] p-8 max-sm:p-6 ${p.hi ? "bg-coal text-white shadow-[0_30px_70px_rgba(0,0,0,.25)] lg:-my-3 lg:py-11" : card}`}>
+              <div className="flex items-center justify-between">
+                <h3 className={`${jak} m-0 text-xl font-semibold`}>{p.name}</h3>
+                {p.hi && <span className="rounded-full bg-lime px-3 py-1 text-xs font-semibold text-coal">Most popular</span>}
+              </div>
+              <div className="flex items-baseline gap-1.5">
+                <span className={`${jak} text-[56px] leading-none font-semibold tracking-[-0.05em]`}>{p.price}</span>
+                <span className={`text-sm ${p.hi ? "text-white/55" : "text-smoke"}`}>{p.per}</span>
+              </div>
+              <p className={`m-0 text-[15px] leading-normal ${p.hi ? "text-white/65" : "text-smoke"}`}>{p.blurb}</p>
+              <div className={`h-px ${p.hi ? "bg-white/10" : "bg-black/6"}`} />
+              <ul className="m-0 flex flex-1 list-none flex-col gap-3 p-0 text-sm">
+                {p.items.map((i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    <span className={`mt-px flex h-5 w-5 flex-none items-center justify-center rounded-full ${p.hi ? "bg-lime text-coal" : "bg-paper text-coal"}`}>
+                      <Icon name="check" size={12} strokeWidth={3} />
+                    </span>
+                    {i}
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/signup"
+                className={`flex h-12 items-center justify-center rounded-full text-[15px] font-semibold transition ${p.hi ? "bg-lime text-coal hover:bg-white hover:text-coal" : "border border-coal text-coal hover:bg-coal hover:text-white"}`}
               >
-                <div className="flex items-center justify-between">
-                  <h3 className={`${jak} m-0 text-xl font-bold`}>{p.name}</h3>
-                  {p.hi && <span className="rounded-full bg-orange px-2.5 py-1 text-xs font-bold text-copy-dark">Most popular</span>}
-                </div>
-                <div className="flex items-baseline gap-1.5">
-                  <span className={`${jak} text-[52px] leading-none font-extrabold tracking-[-0.04em]`}>{p.price}</span>
-                  <span className={`text-sm ${p.hi ? "text-[#5A6B69]" : "text-[#A9C8C3]"}`}>{p.per}</span>
-                </div>
-                <p className={`m-0 text-[15px] leading-normal ${p.hi ? "text-copy" : "text-[#C6DEDA]"}`}>{p.blurb}</p>
-                <div className={`h-px ${p.hi ? "bg-sea-line" : "bg-deep-line"}`} />
-                <ul className="m-0 flex flex-1 list-none flex-col gap-3 p-0 text-sm">
-                  {p.items.map((i) => (
-                    <li key={i} className="flex items-start gap-2.5">
-                      <span className={`mt-px flex h-5 w-5 flex-none items-center justify-center rounded-full ${p.hi ? "bg-brand-50 text-brand" : "bg-white/10 text-mint"}`}>
-                        <Icon name="check" size={12} strokeWidth={3} />
-                      </span>
-                      {i}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href="/signup"
-                  className={`flex h-12 items-center justify-center rounded-xl text-[15px] transition ${p.hi ? "bg-brand font-bold text-white shadow-[0_10px_24px_rgba(7,114,100,.3)] hover:bg-brand-700 hover:text-white" : "border border-[#2D6C64] font-semibold text-white hover:bg-white/5 hover:text-white"}`}
-                >
-                  {p.cta}
-                </Link>
-              </article>
-            ))}
-          </div>
+                {p.cta}
+              </Link>
+            </article>
+          ))}
         </div>
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="mx-auto flex max-w-[860px] flex-col gap-12 px-6 py-24 max-sm:py-16">
-        <SectionHeading eyebrow="FAQ" title="Frequently Asked" accent="Questions" sub="Everything you want to know before trusting us with your projects." />
+      <section id="faq" className="mx-auto flex max-w-[860px] flex-col gap-12 px-6 pb-24 max-sm:px-3 max-sm:pb-16">
+        <SectionHeading eyebrow="FAQ" title="Frequently asked" accent="questions" sub="Everything you want to know before trusting us with your projects." />
         <div className="flex flex-col gap-3">
           {FAQ.map(([q, a], i) => (
-            <details key={q} open={i === 0} className="group rounded-2xl border border-sea-line bg-white transition open:border-[#CFE3DE] open:shadow-[0_12px_30px_rgba(4,53,48,.07)]">
-              <summary className={`${jak} flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-[17px] font-bold [&::-webkit-details-marker]:hidden`}>
+            <details key={q} open={i === 0} className="group rounded-[22px] bg-white ring-1 ring-black/5 transition open:shadow-[0_14px_34px_rgba(0,0,0,.06)]">
+              <summary className={`${jak} flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 text-[17px] font-semibold tracking-[-0.01em] [&::-webkit-details-marker]:hidden`}>
                 {q}
-                <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-sea text-brand transition-transform duration-300 group-open:rotate-45">
+                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-paper transition duration-300 group-open:rotate-45 group-open:bg-lime">
                   <Icon name="plus" size={16} strokeWidth={2.4} />
                 </span>
               </summary>
-              <p className="m-0 px-6 pb-6 text-[15px] leading-[1.65] text-copy">{a}</p>
+              <p className="m-0 px-6 pb-6 text-[15px] leading-[1.65] text-smoke">{a}</p>
             </details>
           ))}
         </div>
       </section>
 
       {/* CTA */}
-      <section className="px-6 pb-24 max-sm:pb-16">
-        <div className="relative mx-auto flex max-w-[1192px] flex-col items-center gap-5 overflow-hidden rounded-[28px] bg-brand px-10 py-20 text-center text-white max-sm:px-5 max-sm:py-14">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.07)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.07)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,#000_10%,transparent_75%)]" />
-          <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-brand shadow-[0_12px_30px_rgba(0,0,0,.18)]">
-            <Icon name="lock" size={26} strokeWidth={2.2} />
+      <section className="px-6 pb-6 max-sm:px-3">
+        <div className="relative mx-auto flex max-w-[1240px] flex-col items-center gap-5 overflow-hidden rounded-[36px] bg-lime px-10 py-20 text-center max-sm:px-5 max-sm:py-14">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(0,0,0,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(0,0,0,.06)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,#000_10%,transparent_75%)]" />
+          <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-coal text-lime shadow-[0_12px_30px_rgba(0,0,0,.18)]">
+            <Icon name="lock" size={24} strokeWidth={2.2} />
           </span>
-          <h2 className={`${jak} relative m-0 text-[clamp(32px,4.4vw,50px)] leading-[1.1] font-extrabold tracking-[-0.04em] text-balance`}>
-            Ready To Stop <span className="text-mint">Losing Context?</span>
-          </h2>
-          <p className="relative m-0 text-lg text-[#D2EEEA]">Free plan forever. No credit card required.</p>
+          <h2 className={`${jak} relative m-0 max-w-[760px] text-[clamp(32px,4.8vw,58px)] leading-[1.04] font-semibold tracking-[-0.05em] text-balance`}>Ready to stop losing context?</h2>
+          <p className="relative m-0 text-lg text-coal/70">Free plan forever. No credit card required.</p>
           <div className="relative flex flex-wrap justify-center gap-3">
-            <Link href="/signup" className={`${jak} inline-flex h-[54px] items-center gap-2.5 rounded-xl bg-white px-7 font-bold text-brand shadow-[0_12px_30px_rgba(0,0,0,.18)] transition hover:-translate-y-px hover:bg-[#F1F9F7]`}>
-              Start Your Workspace
-              <Icon name="arrowRight" size={18} strokeWidth={2.2} />
+            <Link href="/signup" className="inline-flex h-[52px] items-center gap-2.5 rounded-full bg-coal px-8 text-[15px] font-medium text-white transition hover:-translate-y-px hover:bg-black hover:text-white">
+              Get Started
+              <Icon name="arrowRight" size={16} strokeWidth={2.2} />
             </Link>
-            <Link href="/login" className={`${jak} inline-flex h-[54px] items-center rounded-xl border border-white/30 px-7 font-semibold text-white hover:bg-white/10 hover:text-white`}>
-              Log in
+            <Link href="/login" className="inline-flex h-[52px] items-center rounded-full border border-coal px-8 text-[15px] font-medium text-coal transition hover:bg-coal hover:text-white">
+              Sign In
             </Link>
           </div>
         </div>
       </section>
 
       {/* FOOTER */}
-      <footer className="grid-bg grid-bg-dark overflow-hidden bg-deep text-[#C6DEDA]">
-        <div className="mx-auto flex max-w-[1240px] flex-col gap-12 px-6 pt-16">
+      <footer className="px-6 pb-6 max-sm:px-3">
+        <div className="mx-auto flex max-w-[1240px] flex-col gap-12 overflow-hidden rounded-[36px] bg-coal px-12 pt-14 text-white/60 max-sm:px-6">
           <div className="flex flex-wrap gap-12">
             <div className="flex flex-[2_1_300px] flex-col gap-3.5">
               <HomeLogo variant="light" />
@@ -783,28 +838,27 @@ export default function Landing() {
             {[
               ["Product", [["Features", "#features"], ["How It Works", "#how"], ["Pricing", "#pricing"]]],
               ["Resources", [["FAQ", "#faq"], ["Security", "#security"]]],
-              ["Account", [["Create account", "/signup"], ["Log in", "/login"]]],
+              ["Account", [["Create account", "/signup"], ["Sign in", "/login"]]],
             ].map(([h, links]) => (
               <div key={h as string} className="flex flex-[1_1_150px] flex-col gap-3 text-[15px]">
-                <span className="font-bold text-white">{h as string}</span>
+                <span className="font-semibold text-white">{h as string}</span>
                 {(links as string[][]).map(([t, href]) => (
-                  <a key={t} href={href} className="text-[#C6DEDA] hover:text-white">
+                  <a key={t} href={href} className="text-white/60 hover:text-lime">
                     {t}
                   </a>
                 ))}
               </div>
             ))}
           </div>
-          <div className="flex flex-wrap justify-between gap-3 border-t border-deep-line pt-6 text-sm">
+          <div className="flex flex-wrap justify-between gap-3 border-t border-white/10 pt-6 text-sm">
             <span>© {new Date().getFullYear()} DevVault. All rights reserved.</span>
             <span>Built for developers who switch projects often.</span>
           </div>
-          <div aria-hidden="true" className={`${jak} -mb-[0.2em] text-center text-[clamp(96px,19vw,260px)] leading-[0.8] font-extrabold tracking-[-0.06em] text-[#0A4A43] select-none`}>
+          <div aria-hidden="true" className={`${jak} -mb-[0.2em] text-center text-[clamp(96px,18vw,250px)] leading-[0.8] font-semibold tracking-[-0.07em] text-[#1E1E1E] select-none`}>
             devvault
           </div>
         </div>
       </footer>
-      </div>
     </div>
   );
 }

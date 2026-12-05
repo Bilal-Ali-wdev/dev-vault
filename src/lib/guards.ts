@@ -1,6 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { getAuth, nextStep, type AuthState } from "./auth";
+import { getAuth, homeFor, nextStep, type AuthState } from "./auth";
 
 type Page = "verify-email" | "database" | "mfa-setup" | "mfa-login";
 
@@ -16,12 +16,12 @@ export async function onboardingGuard(page: Page): Promise<AuthState> {
       : page === "verify-email"
         ? !mfaPending && !user.emailVerified
         : !mfaPending && user.emailVerified && !user.mfa.enabled;
-  if (!allowed) redirect(nextStep(a) ?? "/dashboard");
+  if (!allowed) redirect(nextStep(a) ?? homeFor(user));
   return a;
 }
 
 /** Sign-up / log-in pages: bounce signed-in users onward. */
 export async function guestOnly() {
   const a = await getAuth();
-  if (a) redirect(nextStep(a) ?? "/dashboard");
+  if (a) redirect(nextStep(a) ?? homeFor(a.user));
 }

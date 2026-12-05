@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DatabaseConnect, type Provider } from "@/components/database-connect";
 import { Icon } from "@/components/icons";
-import { api, ErrorNote, Spinner } from "@/components/ui";
+import { FieldError, friendlyMessage } from "@/components/auth-ui";
+import { api, Spinner } from "@/components/ui";
 
 export function DatabaseForm() {
   const router = useRouter();
@@ -21,7 +22,7 @@ export function DatabaseForm() {
       router.push(r.next);
       router.refresh();
     } catch (e) {
-      setError((e as Error).message);
+      setError(friendlyMessage(e));
       setBusy(null);
     }
   }
@@ -33,17 +34,17 @@ export function DatabaseForm() {
           <Icon name="check" size={12} strokeWidth={2.6} />
           Email verified
         </span>
-        <h1 className="m-0 text-[26px] leading-tight font-bold tracking-[-0.02em]">Which database provider do you use for your project?</h1>
+        <h1 className="m-0 font-display text-[28px] leading-tight font-extrabold tracking-[-0.03em] text-coal">Which database provider do you use for your project?</h1>
         <p className="m-0 leading-normal text-muted">This becomes your default connection. You can add more connections later from Settings.</p>
       </div>
       <DatabaseConnect provider={provider} setProvider={setProvider} url={url} setUrl={setUrl} />
-      <ErrorNote>{error}</ErrorNote>
+      <FieldError id="db-error">{error}</FieldError>
       <div className="flex flex-wrap items-center gap-3 border-t border-line-soft pt-5">
-        <button type="button" onClick={() => save(true)} disabled={!!busy} className="font-medium text-ink-3">
+        <button type="button" onClick={() => save(true)} disabled={!!busy} className="font-medium text-muted hover:text-ink">
           {busy === "skip" ? "Skipping…" : "Skip for now"}
         </button>
         <span className="flex-1" />
-        <button type="button" onClick={() => save(false)} disabled={!!busy || url.length < 10} className="btn-primary h-[42px] px-[18px] text-sm">
+        <button type="button" onClick={() => save(false)} disabled={!!busy || url.length < 10} className="btn-lime h-11 rounded-[10px] px-5 text-sm">
           {busy === "save" && <Spinner />}Save and continue
           <Icon name="arrowRight" size={15} strokeWidth={2.2} />
         </button>

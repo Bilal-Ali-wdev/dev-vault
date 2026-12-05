@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icons";
+import { DatePicker } from "@/components/date-picker";
+import { Select } from "@/components/select";
 import { ServiceLogo } from "@/components/service-logo";
 import { api, ErrorNote, Field, Spinner } from "@/components/ui";
 import { PROJECT_TYPES, SERVICE_CATALOG, SERVICE_CATEGORIES, SIGN_IN_OPTIONS, STACK_GROUPS } from "@/lib/catalog";
@@ -16,7 +18,9 @@ const STEPS = [
   ["Services", "Third-party accounts"],
   ["Review", "Create project"],
 ];
-const AV = ["#0A8D7C", "#F6921E", "#3B6FD8", "#7A5AF8"];
+/** One width for header, stepper and content so everything lines up (matches the dashboard). */
+const SHELL = "mx-auto w-full max-w-[1240px] px-6 max-sm:px-4";
+const AV = ["#111111", "#F6921E", "#3B6FD8", "#7A5AF8"];
 type Acct = { email: string; signIn: string; plan: string; region: string; url: string; notes: string };
 
 export function Wizard({ defaultEmail }: { defaultEmail: string }) {
@@ -24,6 +28,7 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
   const [step, setStep] = useState(0);
   const [basics, setBasics] = useState({ name: "", type: PROJECT_TYPES[0], description: "", status: "Planning", startDate: "", repoUrl: "", liveUrl: "" });
   const [stack, setStack] = useState<Record<string, boolean>>({});
+  const [customTech, setCustomTech] = useState("");
   const [cat, setCat] = useState("All");
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<Record<string, boolean>>({});
@@ -63,7 +68,13 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
       const bad = invalidRow(envRows);
       if (bad) return setError(`"${bad.key.trim()}" isn't a valid variable name — use letters, numbers and underscores.`);
     }
-    setStep(Math.min(3, step + 1));
+    go(step + 1);
+  }
+
+  function go(n: number) {
+    setError("");
+    setStep(Math.max(0, Math.min(3, n)));
+    window.scrollTo({ top: 0 });
   }
 
   async function create() {
@@ -97,72 +108,83 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
 
   return (
     <>
-      <header className="flex h-[60px] flex-wrap items-center gap-3 border-b border-line bg-white px-6 max-sm:px-4">
-        <Link href="/dashboard" className="text-muted">
-          Projects
-        </Link>
-        <span className="text-faint">/</span>
-        <span className="font-semibold">New project</span>
-        <span className="flex-1" />
-        <Link href="/dashboard" className="btn-secondary h-[34px]">
-          Cancel
-        </Link>
-      </header>
+      <div className="rounded-[16px] bg-white">
+        <header className={cn(SHELL, "flex min-h-14 flex-wrap items-center gap-3 py-2.5")}>
+          <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-2 text-sm">
+            <Link href="/dashboard" className="text-muted hover:text-ink">
+              Projects
+            </Link>
+            <span className="text-faint">/</span>
+            <span className="truncate font-semibold">{basics.name.trim() || "New project"}</span>
+          </nav>
+          <span className="text-xs font-medium text-muted max-sm:hidden">
+            Step {step + 1} of {STEPS.length}
+          </span>
+          <Link href="/dashboard" className="btn-secondary">
+            Cancel
+          </Link>
+        </header>
 
-      <div className="overflow-x-auto border-b border-line bg-white px-6 py-3.5">
-        <ol className="mx-auto flex max-w-[1080px] min-w-[640px] list-none items-center gap-2.5 p-0">
-          {STEPS.map(([t, d], i) => {
-            const done = i < step;
-            const cur = i === step;
-            return (
-              <li key={t} className="flex flex-1 items-center gap-2.5">
-                <button type="button" onClick={() => i < step && setStep(i)} className="flex items-center gap-2.5 p-0 text-left" aria-current={cur ? "step" : undefined}>
-                  <span className={cn("flex h-7 w-7 flex-none items-center justify-center rounded-full text-xs font-bold", done ? "bg-success-500 text-white" : cur ? "bg-brand text-white" : "border-[1.5px] border-[#CBD2DA] text-muted")}>
-                    {done ? <Icon name="check" size={13} strokeWidth={3} /> : i + 1}
-                  </span>
-                  <span className="flex flex-col">
-                    <span className={cn("text-[13px]", cur ? "font-bold text-ink" : "font-semibold text-ink-3")}>{t}</span>
-                    <span className="text-xs text-muted">{d}</span>
-                  </span>
-                </button>
-                {i < 3 && <span className={cn("h-0.5 min-w-5 flex-1 rounded-sm", done ? "bg-success-500" : "bg-line")} />}
-              </li>
-            );
-          })}
-        </ol>
+        <nav aria-label="Progress" className={cn(SHELL, "pt-1 pb-4")}>
+          <ol className="m-0 grid list-none grid-cols-4 gap-3 p-0 max-sm:gap-1.5">
+            {STEPS.map(([t, d], i) => {
+              const done = i < step;
+              const cur = i === step;
+              return (
+                <li key={t} className="min-w-0">
+                  <button
+                    type="button"
+                    disabled={i > step}
+                    onClick={() => i < step && go(i)}
+                    aria-current={cur ? "step" : undefined}
+                    className="group flex w-full flex-col gap-2 p-0 text-left disabled:cursor-default"
+                  >
+                    <span className="h-1 w-full overflow-hidden rounded-full bg-line">
+                      <span className={cn("block h-full rounded-full bg-coal transition-[width] duration-300", done ? "w-full" : cur ? "w-1/2" : "w-0")} />
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <span
+                        className={cn(
+                          "flex h-5 w-5 flex-none items-center justify-center rounded-full text-[11px] font-bold",
+                          done ? "bg-coal text-lime" : cur ? "bg-lime text-coal ring-1 ring-coal" : "border-[1.5px] border-[#CBD2DA] text-faint"
+                        )}
+                      >
+                        {done ? <Icon name="check" size={11} strokeWidth={3.2} /> : i + 1}
+                      </span>
+                      <span className="flex min-w-0 flex-col">
+                        <span className={cn("truncate text-[13px] font-semibold", cur ? "text-ink" : done ? "text-ink-2 group-hover:text-ink" : "text-muted")}>{t}</span>
+                        <span className="truncate text-xs text-muted max-md:hidden">{d}</span>
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
       </div>
 
-      <main className="mx-auto flex w-full max-w-[1180px] flex-wrap items-start gap-5 p-6 max-sm:px-4">
-        <div className="flex min-w-0 flex-[999_1_560px] flex-col gap-[18px]">
+      <main className={cn(SHELL, "grid items-start gap-6 pt-6 pb-10 lg:grid-cols-[minmax(0,1fr)_320px]")}>
+        <div className="flex min-w-0 flex-col gap-[18px]">
           {step === 0 && (
             <section className="card flex flex-col gap-[18px] p-6">
               <div>
                 <h1 className="m-0 text-xl font-bold">Project basics</h1>
                 <p className="m-0 mt-1 text-muted">Name it and tell DevVault what it is.</p>
               </div>
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
+              {/* Row 1: name · type · start date — Row 2: status · repo · live URL — then description */}
+              <div className="grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-sm:grid-cols-1">
                 <Field label="Project name" htmlFor="pname">
                   <input id="pname" autoFocus className="input h-10 rounded-lg" placeholder="Storefront API" value={basics.name} onChange={(e) => setBasics({ ...basics, name: e.target.value })} />
                 </Field>
                 <Field label="Project type" htmlFor="ptype">
-                  <select id="ptype" className="input h-10 rounded-lg" value={basics.type} onChange={(e) => setBasics({ ...basics, type: e.target.value })}>
-                    {PROJECT_TYPES.map((t) => (
-                      <option key={t}>{t}</option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label="Description" htmlFor="pdesc" className="col-span-full">
-                  <textarea id="pdesc" rows={3} className="input-area" placeholder="Headless commerce backend for the Acme storefront" value={basics.description} onChange={(e) => setBasics({ ...basics, description: e.target.value })} />
-                </Field>
-                <Field label="Status" htmlFor="pstatus">
-                  <select id="pstatus" className="input h-10 rounded-lg" value={basics.status} onChange={(e) => setBasics({ ...basics, status: e.target.value })}>
-                    {["Planning", "Active", "On Hold", "Paused"].map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                  </select>
+                  <Select id="ptype" size="compact" value={basics.type} onChange={(v) => setBasics({ ...basics, type: v })} options={PROJECT_TYPES} />
                 </Field>
                 <Field label="Start date" htmlFor="pstart">
-                  <input id="pstart" type="date" className="input h-10 rounded-lg" value={basics.startDate} onChange={(e) => setBasics({ ...basics, startDate: e.target.value })} />
+                  <DatePicker id="pstart" size="compact" value={basics.startDate} onChange={(v) => setBasics({ ...basics, startDate: v })} />
+                </Field>
+                <Field label="Status" htmlFor="pstatus">
+                  <Select id="pstatus" size="compact" value={basics.status} onChange={(v) => setBasics({ ...basics, status: v })} options={["Planning", "Active", "On Hold", "Paused"]} />
                 </Field>
                 <Field label="Repository URL" htmlFor="prepo">
                   <input id="prepo" className="input h-10 rounded-lg" placeholder="https://github.com/acme/storefront-api" value={basics.repoUrl} onChange={(e) => setBasics({ ...basics, repoUrl: e.target.value })} />
@@ -170,34 +192,76 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
                 <Field label="Live URL" htmlFor="plive">
                   <input id="plive" className="input h-10 rounded-lg" placeholder="https://shop.acme.io" value={basics.liveUrl} onChange={(e) => setBasics({ ...basics, liveUrl: e.target.value })} />
                 </Field>
+                <Field label="Description" htmlFor="pdesc" className="col-span-full">
+                  <textarea id="pdesc" rows={3} className="input-area" placeholder="Headless commerce backend for the Acme storefront" value={basics.description} onChange={(e) => setBasics({ ...basics, description: e.target.value })} />
+                </Field>
               </div>
             </section>
           )}
 
           {step === 1 && (
-            <section className="card flex flex-col gap-5 p-6">
-              <div>
-                <h1 className="m-0 text-xl font-bold">Tech stack</h1>
-                <p className="m-0 mt-1 text-muted">Pick what this project is built with. The AI uses this as context.</p>
-              </div>
-              {STACK_GROUPS.map((g) => (
-                <div key={g.label} className="flex flex-col gap-2.5">
-                  <span className="text-[13px] font-semibold">{g.label}</span>
-                  <div className="flex flex-wrap gap-2">
-                    {g.items.map((n) => (
-                      <button
-                        key={n}
-                        type="button"
-                        aria-pressed={!!stack[n]}
-                        onClick={() => setStack({ ...stack, [n]: !stack[n] })}
-                        className={cn("h-[34px] rounded-full px-3.5 text-[13px] font-medium", stack[n] ? "border-[1.5px] border-brand-500 bg-brand-50 text-brand" : "border border-field bg-white text-ink-2")}
-                      >
-                        {n}
-                      </button>
-                    ))}
-                  </div>
+            <section className="card overflow-hidden">
+              <div className="flex flex-wrap items-start gap-3 border-b border-line-soft p-6 pb-5">
+                <div className="min-w-[240px] flex-1">
+                  <h1 className="m-0 text-xl font-bold">Tech stack</h1>
+                  <p className="m-0 mt-1 text-muted">Pick what this project is built with. The AI assistant uses this as context.</p>
                 </div>
-              ))}
+                {stackList.length > 0 && (
+                  <button type="button" onClick={() => setStack({})} className="btn-ghost h-8 px-2.5 text-xs">
+                    Clear ({stackList.length})
+                  </button>
+                )}
+              </div>
+              {[...STACK_GROUPS, { label: "Other", items: stackList.filter((n) => !STACK_GROUPS.some((g) => (g.items as readonly string[]).includes(n))) }].map((g) => {
+                const count = g.items.filter((n) => stack[n]).length;
+                if (g.label === "Other" && !g.items.length) return null;
+                return (
+                  <div key={g.label} className="grid gap-3 border-b border-line-soft px-6 py-5 last:border-0 md:grid-cols-[160px_minmax(0,1fr)]">
+                    <div className="flex items-center gap-2 md:flex-col md:items-start md:gap-0.5">
+                      <span className="text-[13px] font-semibold">{g.label}</span>
+                      <span className="text-xs text-muted">{count ? `${count} selected` : "None selected"}</span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {g.items.map((n) => {
+                        const on = !!stack[n];
+                        return (
+                          <button
+                            key={n}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => setStack({ ...stack, [n]: !on })}
+                            className={cn(
+                              "inline-flex h-[34px] items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium transition-colors",
+                              on ? "border-brand-500 bg-brand-25 text-brand shadow-[0_0_0_1px_var(--color-brand-500)]" : "border-line bg-white text-ink-2 hover:border-field hover:bg-canvas"
+                            )}
+                          >
+                            {on && <Icon name="check" size={13} strokeWidth={2.8} />}
+                            {n}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+              <form
+                className="flex flex-wrap items-center gap-2 bg-canvas px-6 py-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const v = customTech.trim().slice(0, 40);
+                  if (v) setStack({ ...stack, [v]: true });
+                  setCustomTech("");
+                }}
+              >
+                <label htmlFor="custom-tech" className="text-[13px] font-medium text-ink-2">
+                  Something else?
+                </label>
+                <input id="custom-tech" className="input-sm h-[34px] w-auto min-w-[200px] flex-1 sm:max-w-[280px]" placeholder="e.g. tRPC, Tailwind, Bun" value={customTech} onChange={(e) => setCustomTech(e.target.value)} />
+                <button type="submit" className="btn-secondary h-[34px]" disabled={!customTech.trim()}>
+                  <Icon name="plus" size={13} />
+                  Add
+                </button>
+              </form>
             </section>
           )}
 
@@ -252,7 +316,7 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
                           <span className="max-w-full truncate text-[13px] font-semibold text-ink">{s.name}</span>
                           <span className="text-[11px] text-muted">{s.cat}</span>
                         </span>
-                        <span className={cn("flex h-[18px] w-[18px] flex-none items-center justify-center rounded-full", on ? "bg-brand text-white" : "border-[1.5px] border-[#CBD2DA] text-transparent")}>
+                        <span className={cn("flex h-[18px] w-[18px] flex-none items-center justify-center rounded-full", on ? "bg-coal text-lime" : "border-[1.5px] border-[#CBD2DA] text-transparent")}>
                           <Icon name="check" size={11} strokeWidth={3.4} />
                         </span>
                       </button>
@@ -287,11 +351,7 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
                               <input id={`${s.id}-e`} type="email" className="input-sm" placeholder="you@gmail.com" value={a.email} onChange={(e) => setAcct(s.id, "email", e.target.value)} />
                             </Field>
                             <Field label="Signs in with" htmlFor={`${s.id}-s`}>
-                              <select id={`${s.id}-s`} className="input-sm" value={a.signIn} onChange={(e) => setAcct(s.id, "signIn", e.target.value)}>
-                                {SIGN_IN_OPTIONS.map((o) => (
-                                  <option key={o}>{o}</option>
-                                ))}
-                              </select>
+                              <Select id={`${s.id}-s`} size="sm" value={a.signIn} onChange={(v) => setAcct(s.id, "signIn", v)} options={SIGN_IN_OPTIONS} />
                             </Field>
                             <Field label="Plan" htmlFor={`${s.id}-p`}>
                               <input id={`${s.id}-p`} className="input-sm" placeholder="Free" value={a.plan} onChange={(e) => setAcct(s.id, "plan", e.target.value)} />
@@ -392,31 +452,64 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
           )}
 
           <ErrorNote>{error}</ErrorNote>
-          <div className="flex flex-wrap items-center gap-2.5">
-            {step > 0 && (
-              <button type="button" onClick={() => setStep(step - 1)} className="btn-secondary h-10 px-4 font-semibold text-ink">
+          <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-2.5 rounded-xl border border-line bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(17,17,17,0.06)] backdrop-blur">
+            {step > 0 ? (
+              <button type="button" onClick={() => go(step - 1)} disabled={busy} className="btn-secondary h-10 px-4">
                 Back
               </button>
+            ) : (
+              <span className="text-xs text-muted max-sm:hidden">You can change any of this later.</span>
             )}
             <span className="flex-1" />
             {step === 2 && (
               <button type="button" onClick={next} className="btn-ghost h-10">
-                Skip, add later
+                Skip for now
               </button>
             )}
             {step < 3 ? (
               <button type="button" onClick={next} className="btn-primary h-10 px-[18px]">
-                Continue
+                Continue to {STEPS[step + 1][0].toLowerCase()}
+                <Icon name="arrowRight" size={15} />
               </button>
             ) : (
               <button type="button" onClick={create} disabled={busy} className="btn-primary h-10 px-[18px]">
-                {busy && <Spinner />}Create project
+                {busy ? <Spinner /> : <Icon name="check" size={15} strokeWidth={2.6} />}
+                {busy ? "Creating…" : "Create project"}
               </button>
             )}
           </div>
         </div>
 
-        <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
+        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6">
+          <section className="card flex flex-col gap-3 p-[18px]">
+            <h2 className="m-0 text-[15px] font-semibold">Summary</h2>
+            <dl className="m-0 flex flex-col gap-2.5 text-[13px]">
+              {(
+                [
+                  ["Name", basics.name.trim() || "—"],
+                  ["Type", basics.type],
+                  ["Status", basics.status],
+                  ["Stack", stackList.length ? stackList.join(", ") : "—"],
+                  ["Services", selected.length ? String(selected.length) : "—"],
+                  ["Env variables", imported.length ? String(imported.length) : "—"],
+                ] as const
+              ).map(([k, v]) => (
+                <div key={k} className="flex items-start justify-between gap-3">
+                  <dt className="flex-none text-muted">{k}</dt>
+                  <dd className="m-0 min-w-0 text-right font-medium break-words text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {selected.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 border-t border-line-soft pt-3">
+                {selected.map((s) => (
+                  <span key={s.id} title={s.name}>
+                    <ServiceLogo catalogId={s.id} name={s.name} size={26} className="rounded-md" />
+                  </span>
+                ))}
+              </div>
+            )}
+          </section>
           <section className="card flex flex-col gap-3.5 p-[18px]">
             <div>
               <h2 className="m-0 text-[15px] font-semibold">Accounts in this project</h2>
@@ -446,7 +539,7 @@ export function Wizard({ defaultEmail }: { defaultEmail: string }) {
               </div>
             ))}
           </section>
-          <div className="flex items-start gap-2.5 rounded-xl bg-brand-50 p-3.5 text-xs leading-normal text-[#134E48]">
+          <div className="flex items-start gap-2.5 rounded-xl bg-brand-50 p-3.5 text-xs leading-normal text-ink-2">
             <Icon name="shield" className="mt-px text-brand" />
             Account emails and service notes are private to your workspace. Secret values live only in the encrypted Vault and are never sent to AI.
           </div>

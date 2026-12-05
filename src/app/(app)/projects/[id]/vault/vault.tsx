@@ -4,13 +4,14 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icons";
 import { useReauth } from "@/components/reauth";
+import { Select } from "@/components/select";
 import { api, ErrorNote, Field, Modal, Spinner } from "@/components/ui";
 import { ENV_META } from "@/lib/catalog";
 import { cn, relativeDay, timeOfDay } from "@/lib/format";
 import type { SecretRow } from "@/lib/vault";
 
 type Audit = { id: string; action: string; target: string; meta: string; at: string };
-const AUDIT_DOT: Record<string, string> = { Revealed: "#F6921E", Updated: "#0A8D7C", Created: "#39AA70", Copied: "#3B6FD8", Exported: "#7A5AF8", Deleted: "#D93F3F" };
+const AUDIT_DOT: Record<string, string> = { Revealed: "#F6921E", Updated: "#A9D41C", Created: "#39AA70", Copied: "#3B6FD8", Exported: "#7A5AF8", Deleted: "#D93F3F" };
 const ROT: Record<string, string> = { ok: "bg-success-50 text-success", due: "bg-warn-50 text-warn", none: "bg-chip text-ink-3" };
 
 type Draft = { id?: string; key: string; value: string; description: string; service: string; environment: string; rotationDays: string };
@@ -132,7 +133,7 @@ export function Vault({ projectId, projectName, secrets, audit, overdue, service
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3 border-b border-line bg-white px-6 py-3 max-sm:px-4">
+      <div className="flex flex-wrap items-center gap-3 rounded-[16px] bg-white px-5 py-3 max-sm:px-4">
         <h2 className="m-0 flex-1 text-base font-bold">Environment vault</h2>
         <button type="button" onClick={exportEnv} disabled={busy === "export" || !counts[env]} className="btn-secondary h-[34px]">
           {busy === "export" ? <Spinner /> : <Icon name="download" size={14} />}
@@ -337,13 +338,12 @@ export function Vault({ projectId, projectName, secrets, audit, overdue, service
                   <input id="v-key" autoFocus className="input font-mono text-[13px] uppercase" placeholder="DATABASE_URL" value={draft.key} onChange={(e) => setDraft({ ...draft, key: e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, "_") })} />
                 </Field>
                 <Field label="Environment" htmlFor="v-env">
-                  <select id="v-env" className="input" value={draft.environment} onChange={(e) => setDraft({ ...draft, environment: e.target.value })}>
-                    {ENV_META.map((e) => (
-                      <option key={e.id} value={e.id}>
-                        {e.name}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                    id="v-env"
+                    value={draft.environment}
+                    onChange={(v) => setDraft({ ...draft, environment: v })}
+                    options={ENV_META.map((e) => ({ value: e.id as string, label: e.name, icon: <span className="h-2.5 w-2.5 rounded-full" style={{ background: e.dot }} /> }))}
+                  />
                 </Field>
               </div>
             )}

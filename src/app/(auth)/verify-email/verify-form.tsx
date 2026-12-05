@@ -2,8 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ArrowRight, MailCheck } from "lucide-react";
+import { AuthHeading, FieldError, friendlyMessage } from "@/components/auth-ui";
 import { Icon } from "@/components/icons";
-import { api, CodeInput, ErrorNote, Spinner } from "@/components/ui";
+import { api, CodeInput, Spinner } from "@/components/ui";
 import { cn } from "@/lib/format";
 
 export function VerifyForm({ email, resendAt, devMode }: { email: string; resendAt: number; devMode: boolean }) {
@@ -32,7 +34,7 @@ export function VerifyForm({ email, resendAt, devMode }: { email: string; resend
       router.push(r.next);
       router.refresh();
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyMessage(err));
       setBusy(false);
     }
   }
@@ -45,7 +47,7 @@ export function VerifyForm({ email, resendAt, devMode }: { email: string; resend
       setCode("");
       setNotice(r.emailDelivered ? "A new code is on its way." : "New code generated — check the server console (email isn't configured yet).");
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyMessage(err));
     }
   }
 
@@ -57,31 +59,39 @@ export function VerifyForm({ email, resendAt, devMode }: { email: string; resend
 
   return (
     <form onSubmit={verify} className="flex flex-col gap-[22px]">
-      <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[14px] bg-brand-50 text-brand">
-        <Icon name="mail" size={24} />
-      </div>
-      <div className="flex flex-col gap-2">
-        <h1 className="m-0 text-[26px] font-bold tracking-[-0.02em]">Check your email</h1>
-        <p className="m-0 leading-normal text-muted">
-          We sent a 6-digit code to <strong className="font-semibold text-ink">{email}</strong>. Enter it below to verify your account.{" "}
-          <button type="button" onClick={changeEmail} className="font-semibold text-brand">
-            Change email
-          </button>
-        </p>
-      </div>
+      <AuthHeading icon={MailCheck} title="Check your inbox">
+        We sent a 6-digit code to <strong className="font-semibold text-ink">{email}</strong>. Enter it below to verify your account.{" "}
+        <button type="button" onClick={changeEmail} className="font-semibold text-brand hover:text-brand-700">
+          Wrong email?
+        </button>
+      </AuthHeading>
       {devMode && (
         <div className="rounded-[10px] border border-warn-line bg-warn-25 px-3.5 py-3 text-xs leading-normal text-ink-2">
           <strong className="text-warn">Dev mode:</strong> SMTP isn&apos;t configured, so the code is printed in the terminal running <code className="code-chip">npm run dev</code>.
         </div>
       )}
-      <ErrorNote>{error}</ErrorNote>
       <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
         <legend className="mb-2.5 text-[13px] font-medium">Verification code</legend>
-        <CodeInput value={code} onChange={setCode} autoFocus />
-        <span className={cn("text-xs", complete ? "font-semibold text-success" : "text-muted")}>{notice || (complete ? "Code complete — ready to verify." : "Paste the code or type it digit by digit.")}</span>
+        <CodeInput
+          value={code}
+          onChange={(c) => {
+            setCode(c);
+            setError("");
+          }}
+          autoFocus
+          invalid={!!error}
+          describedBy={error ? "code-error" : undefined}
+        />
+        {error ? (
+          <FieldError id="code-error">{error}</FieldError>
+        ) : (
+          <span className={cn("text-xs", complete ? "font-semibold text-success" : "text-muted")}>{notice || (complete ? "Code complete — ready to verify." : "Paste the code or type it digit by digit.")}</span>
+        )}
       </fieldset>
-      <button type="submit" disabled={busy || !complete} className={cn("btn h-[46px] rounded-[10px] text-[15px] text-white", complete ? "bg-brand hover:bg-brand-700" : "bg-[#5E8F88]")}>
-        {busy && <Spinner />}Verify email
+      <button type="submit" disabled={busy || !complete} className="btn-lime h-11 rounded-[10px] text-[14.5px]">
+        {busy ? <Spinner /> : null}
+        {busy ? "Verifying…" : "Verify email"}
+        {!busy && <ArrowRight size={16} strokeWidth={2.2} />}
       </button>
       <div className="flex flex-wrap items-center justify-between gap-3 text-[13px]">
         <span className="text-muted">Didn&apos;t get it? Check spam, or</span>

@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import { Icon } from "./icons";
 import { cn } from "@/lib/format";
 
+export type ApiError = Error & { code?: string; status?: number; field?: string; fields?: Record<string, string> };
+
 /** JSON fetch helper for the app's API. Throws an Error carrying `code` and `status`. */
 export async function api<T = unknown>(url: string, init?: RequestInit & { json?: unknown }): Promise<T> {
   const res = await fetch(url, {
@@ -13,9 +15,11 @@ export async function api<T = unknown>(url: string, init?: RequestInit & { json?
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.error || `Request failed (${res.status})`) as Error & { code?: string; status?: number };
+    const err = new Error(data.error || `Request failed (${res.status})`) as ApiError;
     err.code = data.code;
     err.status = res.status;
+    err.field = data.field;
+    err.fields = data.fields;
     throw err;
   }
   return data as T;
@@ -108,7 +112,7 @@ export function Dot({ color, size = 10, radius = 3 }: { color: string; size?: nu
 }
 
 /** 6-box numeric code input (paste-aware). */
-export function CodeInput({ value, onChange, autoFocus, label = "Digit" }: { value: string; onChange: (v: string) => void; autoFocus?: boolean; label?: string }) {
+export function CodeInput({ value, onChange, autoFocus, label = "Digit", invalid, describedBy }: { value: string; onChange: (v: string) => void; autoFocus?: boolean; label?: string; invalid?: boolean; describedBy?: string }) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   const digits = Array.from({ length: 6 }, (_, i) => value[i] ?? "");
   const firstEmpty = digits.findIndex((d) => !d);
@@ -139,6 +143,8 @@ export function CodeInput({ value, onChange, autoFocus, label = "Digit" }: { val
             inputMode="numeric"
             autoComplete={i === 0 ? "one-time-code" : "off"}
             autoFocus={autoFocus && i === 0}
+            aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
             value={d}
             onChange={(e) => set(i, e.target.value)}
             onKeyDown={(e) => {
@@ -150,7 +156,13 @@ export function CodeInput({ value, onChange, autoFocus, label = "Digit" }: { val
             }}
             className={cn(
               "h-[58px] w-[52px] min-w-0 rounded-[10px] text-center font-mono text-2xl font-semibold text-ink outline-none max-[420px]:h-12 max-[420px]:w-10",
-              i === firstEmpty ? "border-2 border-brand-500 shadow-[0_0_0_3px_var(--color-brand-50)]" : d ? "border border-brand-500" : "border border-field"
+              invalid
+                ? "border border-danger-500 bg-danger-50/40 focus:border-2 focus:shadow-[0_0_0_3px_var(--color-danger-50)]"
+                : i === firstEmpty
+                  ? "border-2 border-brand-500 shadow-[0_0_0_3px_var(--color-brand-50)]"
+                  : d
+                    ? "border border-brand-500"
+                    : "border border-field"
             )}
           />
         </span>

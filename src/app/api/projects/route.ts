@@ -77,14 +77,18 @@ export const POST = handler(async (req) => {
     if (id) importedByService.set(id, [...(importedByService.get(id) ?? []), key]);
   }
 
+  const userId = a.user._id;
+  const projectId = project._id;
   const secretKeys = new Map<string, string>();
   const keyService = new Map<string, string>();
-  for (const s of input.services) {
+  const serviceDocs = input.services.map((s) => {
     const cat = SERVICE_CATALOG.find((c) => c.id === s.catalogId);
     const name = cat?.name ?? s.name ?? "Custom service";
-    await Service.create({
-      userId: a.user._id,
-      projectId: project._id,
+    for (const k of cat?.env ?? []) secretKeys.set(k, name);
+    for (const k of importedByService.get(s.catalogId) ?? []) keyService.set(k, name);
+    return {
+      userId,
+      projectId,
       catalogId: s.catalogId,
       name,
       category: cat?.cat ?? "Other",
@@ -96,36 +100,37 @@ export const POST = handler(async (req) => {
       dashboardUrl: s.dashboardUrl || cat?.url || "",
       envVars: [...new Set([...(cat?.env ?? []), ...(importedByService.get(s.catalogId) ?? [])])],
       notes: s.notes,
-    });
-    for (const k of cat?.env ?? []) secretKeys.set(k, name);
-    for (const k of importedByService.get(s.catalogId) ?? []) keyService.set(k, name);
+    };
+  });
+
+  // Imported values, encrypted, in every chosen environment.
+  const now = new Date();
+  const secretDocs: Record<string, unknown>[] = input.envEnvironments.flatMap((environment) =>
+    [...imported].map(([key, value]) => ({
+      userId,
+      projectId,
+      environment,
+      key,
+      service: keyService.get(key) ?? "",
+      valueEnc: value ? encrypt(value) : null,
+      version: value ? 1 : 0,
+      rotatedAt: value ? now : null,
+    }))
+  );
+  // Empty development placeholders for catalog keys the import didn't already fill there.
+  if (input.createVaultKeys) {
+    const devFilled = input.envEnvironments.includes("development");
+    for (const [key, service] of secretKeys) {
+      if (devFilled && imported.has(key)) continue;
+      secretDocs.push({ userId, projectId, environment: "development", key, service, valueEnc: null, version: 0 });
+    }
   }
 
-  if (imported.size) {
-    const now = new Date();
-    const docs = input.envEnvironments.flatMap((environment) =>
-      [...imported].map(([key, value]) => ({
-        userId: a.user._id,
-        projectId: project._id,
-        environment,
-        key,
-        service: keyService.get(key) ?? "",
-        valueEnc: value ? encrypt(value) : null,
-        version: value ? 1 : 0,
-        rotatedAt: value ? now : null,
-      }))
-    );
-    await Secret.insertMany(docs, { ordered: false });
-    await audit(a.user._id, project._id, "Created", `${imported.size} variables imported from .env`, input.envEnvironments.join(", "));
-  }
-
-  // Empty placeholders for catalog keys the import didn't already fill.
-  for (const k of [...secretKeys.keys()]) if (imported.has(k) && input.envEnvironments.includes("development")) secretKeys.delete(k);
-  if (input.createVaultKeys && secretKeys.size) {
-    await Secret.insertMany(
-      [...secretKeys].map(([key, service]) => ({ userId: a.user._id, projectId: project._id, environment: "development", key, service, valueEnc: null, version: 0 })),
-      { ordered: false }
-    ).catch(() => {});
-  }
+  // One round-trip per collection, all in parallel.
+  await Promise.all([
+    serviceDocs.length ? Service.insertMany(serviceDocs) : null,
+    secretDocs.length ? Secret.insertMany(secretDocs, { ordered: false }) : null,
+    imported.size ? audit(userId, projectId, "Created", `${imported.size} variables imported from .env`, input.envEnvironments.join(", ")) : null,
+  ]);
   return ok({ id: String(project._id) }, { status: 201 });
 });

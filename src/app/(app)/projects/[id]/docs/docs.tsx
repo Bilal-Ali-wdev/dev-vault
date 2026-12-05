@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
+import { Select } from "@/components/select";
 import { api, ErrorNote, Spinner } from "@/components/ui";
 import { cn, relativeDay } from "@/lib/format";
 
@@ -77,10 +78,17 @@ export function Docs({ projectId, docs }: { projectId: string; docs: DocDTO[] })
           <label className="sr-only-x" htmlFor="doc-kind">
             Kind
           </label>
-          <select id="doc-kind" className="input w-auto" value={draft.kind} onChange={(e) => setDraft({ ...draft, kind: e.target.value as DocDTO["kind"] })}>
-            <option value="doc">Doc</option>
-            <option value="architecture">Architecture record</option>
-          </select>
+          <Select
+            id="doc-kind"
+            fullWidth={false}
+            className="min-w-[200px]"
+            value={draft.kind}
+            onChange={(v) => setDraft({ ...draft, kind: v })}
+            options={[
+              { value: "doc" as DocDTO["kind"], label: "Doc" },
+              { value: "architecture" as DocDTO["kind"], label: "Architecture record" },
+            ]}
+          />
         </div>
         <label className="sr-only-x" htmlFor="doc-body">
           Content

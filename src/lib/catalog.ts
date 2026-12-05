@@ -35,7 +35,7 @@ export const STACK_GROUPS = [
 
 export const PROJECT_TYPES = ["Web app / API", "Mobile app", "Library / package", "CLI tool", "Data pipeline"];
 
-export const PROJECT_COLORS = ["#0A8D7C", "#3B6FD8", "#7A5AF8", "#F6921E", "#D6457A", "#1F7A4D", "#C2410C", "#2E5BBA"];
+export const PROJECT_COLORS = ["#111111", "#3B6FD8", "#7A5AF8", "#F6921E", "#D6457A", "#1F7A4D", "#C2410C", "#2E5BBA"];
 
 export const STATUS_PILL: Record<string, string> = {
   Active: "bg-brand-50 text-brand",
@@ -46,7 +46,7 @@ export const STATUS_PILL: Record<string, string> = {
 };
 
 export const STATUS_BAR: Record<string, string> = {
-  Active: "#0A8D7C",
+  Active: "#A9D41C",
   Planning: "#3B6FD8",
   Paused: "#F6921E",
   "On Hold": "#94A3B8",

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icons";
+import { Select } from "@/components/select";
 import { TaskModal, type TaskDraft } from "@/components/task-modal";
 import { api } from "@/components/ui";
 import { PRIORITY_TEXT, TASK_COLUMNS } from "@/lib/catalog";
@@ -55,7 +56,7 @@ export function Board({ projectId, initial, milestone }: { projectId: string; in
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-2 border-b border-line bg-white px-6 py-3 max-sm:px-4">
+      <div className="flex flex-wrap items-center gap-2 rounded-[16px] bg-white px-5 py-3 max-sm:px-4">
         <div className="flex gap-0.5 rounded-[9px] bg-chip p-[3px]">
           {(["list", "board"] as const).map((v) => (
             <button
@@ -76,17 +77,7 @@ export function Board({ projectId, initial, milestone }: { projectId: string; in
           <span className="sr-only-x">Search tasks</span>
           <input placeholder="Search tasks" value={q} onChange={(e) => setQ(e.target.value)} className="w-[130px] border-0 bg-transparent text-[13px] text-ink outline-none" />
         </label>
-        <label className="flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[13px] text-ink-2">
-          <Icon name="filter" size={14} />
-          <span className="sr-only-x">Priority</span>
-          <select value={prio} onChange={(e) => setPrio(e.target.value)} className="bg-transparent outline-none">
-            {["All", "Urgent", "High", "Normal", "Low"].map((p) => (
-              <option key={p} value={p}>
-                Priority: {p}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select size="filter" aria-label="Filter by priority" icon={<Icon name="filter" size={14} />} prefix="Priority:" value={prio} onChange={setPrio} options={["All", "Urgent", "High", "Normal", "Low"]} />
         <button type="button" onClick={() => open()} className="btn-primary h-8 px-3">
           <Icon name="plus" size={14} strokeWidth={2.4} />
           Add task
@@ -94,7 +85,7 @@ export function Board({ projectId, initial, milestone }: { projectId: string; in
       </div>
 
       {(milestone?.name || tasks.length > 0) && (
-        <div className="flex flex-wrap items-center gap-4 px-6 py-3 max-sm:px-4">
+        <div className="flex flex-wrap items-center gap-4 px-1 py-3">
           <div className="flex items-center gap-2">
             <Icon name="flag" size={15} className="text-warn" />
             <span className="font-semibold">{milestone?.name || "All tasks"}</span>
@@ -112,7 +103,7 @@ export function Board({ projectId, initial, milestone }: { projectId: string; in
       {error && <div className="mx-6 rounded-lg bg-danger-50 px-3 py-2 text-[13px] text-danger">{error}</div>}
 
       {view === "board" ? (
-        <div className="overflow-x-auto px-6 pb-8 max-sm:px-4">
+        <div className="overflow-x-auto pb-8">
           <div className="flex min-w-[1140px] items-start gap-3.5">
             {TASK_COLUMNS.map((col) => {
               const cards = filtered.filter((t) => t.status === col.id);
@@ -199,7 +190,7 @@ export function Board({ projectId, initial, milestone }: { projectId: string; in
           </div>
         </div>
       ) : (
-        <div className="px-6 pb-8 max-sm:px-4">
+        <div className="pb-8">
           <div className="card overflow-x-auto">
             <table className="w-full min-w-[720px] border-collapse text-[13px]">
               <thead>
@@ -222,13 +213,7 @@ export function Board({ projectId, initial, milestone }: { projectId: string; in
                       </button>
                     </td>
                     <td className="px-3 py-2">
-                      <select aria-label={`Status of ${t.key}`} value={t.status} onChange={(e) => move(t.id, e.target.value)} className="rounded-md border border-line bg-white px-1.5 py-1 text-xs">
-                        {TASK_COLUMNS.map((x) => (
-                          <option key={x.id} value={x.id}>
-                            {x.name}
-                          </option>
-                        ))}
-                      </select>
+                      <Select size="xs" aria-label={`Status of ${t.key}`} value={t.status} onChange={(v) => move(t.id, v)} options={TASK_COLUMNS.map((x) => ({ value: x.id as string, label: x.name }))} />
                     </td>
                     <td className={cn("px-3 py-2.5 font-semibold", PRIORITY_TEXT[t.priority])}>{t.priority}</td>
                     <td className="px-3 py-2.5 text-ink-2">{t.tag || "—"}</td>

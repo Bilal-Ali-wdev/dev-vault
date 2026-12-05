@@ -13,11 +13,14 @@ function model<T>(name: string, schema: MSchema<T>): Model<T> {
 }
 
 /* ------------------------------------------------------------------ User */
+export type UserRole = "user" | "admin";
 export interface IUser {
   _id: Types.ObjectId;
   name: string;
   email: string;
   passwordHash: string;
+  /** "admin" is reserved for the single platform admin (see scripts/seed-admin.mjs). */
+  role: UserRole;
   emailVerified: boolean;
   emailOtp?: { hash: string; expiresAt: Date; attempts: number; sentAt: Date } | null;
   mfa: {
@@ -38,6 +41,7 @@ const UserSchema = new Schema<IUser>(
     name: { type: String, required: true, trim: true, maxlength: 120 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
+    role: { type: String, enum: ["user", "admin"], default: "user" },
     emailVerified: { type: Boolean, default: false },
     emailOtp: { type: { hash: String, expiresAt: Date, attempts: Number, sentAt: Date }, default: null },
     mfa: {
@@ -52,6 +56,8 @@ const UserSchema = new Schema<IUser>(
   },
   { timestamps: true }
 );
+// At most one admin: the database itself rejects a second user with role "admin".
+UserSchema.index({ role: 1 }, { unique: true, partialFilterExpression: { role: "admin" }, name: "one_admin" });
 export const User = model<IUser>("User", UserSchema);
 
 /* ------------------------------------------------------- Database connection */
@@ -118,7 +124,7 @@ const ProjectSchema = new Schema<IProject>(
     description: { type: String, default: "", maxlength: 2000 },
     type: { type: String, default: "Web app / API" },
     status: { type: String, enum: PROJECT_STATUSES, default: "Planning" },
-    color: { type: String, default: "#0A8D7C" },
+    color: { type: String, default: "#111111" },
     stack: { type: [String], default: [] },
     startDate: { type: Date, default: null },
     repoUrl: { type: String, default: "" },

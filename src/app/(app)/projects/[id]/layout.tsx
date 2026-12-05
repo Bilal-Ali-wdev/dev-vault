@@ -13,7 +13,7 @@ export default async function ProjectLayout({ children, params }: { children: Re
   const repo = parseRepo(p.repoUrl);
   return (
     <>
-      <header className="flex flex-col gap-3 border-b border-line bg-white px-6 pt-3.5 max-sm:px-4">
+      <header className="flex flex-col gap-3 rounded-[16px] bg-white px-5 pt-4 max-sm:px-4">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex min-w-[240px] flex-1 items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg text-sm font-bold text-white" style={{ background: p.color }}>

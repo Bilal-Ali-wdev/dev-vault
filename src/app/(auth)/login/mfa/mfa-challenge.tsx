@@ -2,8 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Icon } from "@/components/icons";
-import { api, CodeInput, ErrorNote, Spinner } from "@/components/ui";
+import { ArrowRight, ShieldCheck } from "lucide-react";
+import { AuthHeading, FieldError, friendlyMessage } from "@/components/auth-ui";
+import { api, CodeInput, Spinner } from "@/components/ui";
+import { cn } from "@/lib/format";
 
 export function MfaChallenge({ email }: { email: string }) {
   const router = useRouter();
@@ -14,6 +16,10 @@ export function MfaChallenge({ email }: { email: string }) {
 
   async function submit(e?: React.FormEvent) {
     e?.preventDefault();
+    if (recovery && !code.trim()) {
+      setError("Enter one of your recovery codes.");
+      return document.getElementById("rc")?.focus();
+    }
     setBusy(true);
     setError("");
     try {
@@ -21,7 +27,7 @@ export function MfaChallenge({ email }: { email: string }) {
       router.push(r.next);
       router.refresh();
     } catch (err) {
-      setError((err as Error).message);
+      setError(friendlyMessage(err));
       setBusy(false);
     }
   }
@@ -34,39 +40,56 @@ export function MfaChallenge({ email }: { email: string }) {
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-[22px]">
-      <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[14px] bg-brand-50 text-brand">
-        <Icon name="shieldCheck" size={24} />
-      </div>
-      <div className="flex flex-col gap-2">
-        <h1 className="m-0 text-[26px] font-bold tracking-[-0.02em]">Confirm it&apos;s you</h1>
-        <p className="m-0 leading-normal text-muted">
-          Signing in as <strong className="font-semibold text-ink">{email}</strong>.{" "}
-          {recovery ? "Enter one of your recovery codes." : "Enter the 6-digit code from your authenticator app."}
-        </p>
-      </div>
-      <ErrorNote>{error}</ErrorNote>
+      <AuthHeading icon={ShieldCheck} title="Two-factor authentication">
+        Signing in as <strong className="font-semibold text-ink">{email}</strong>.{" "}
+        {recovery ? "Enter one of your recovery codes." : "Enter the 6-digit code from your authenticator app."}
+      </AuthHeading>
       {recovery ? (
         <div className="flex flex-col gap-1.5">
           <label htmlFor="rc" className="label">
             Recovery code
           </label>
-          <input id="rc" autoFocus placeholder="XXXX-XXXX" className="input font-mono tracking-widest uppercase" value={code} onChange={(e) => setCode(e.target.value)} />
-          <span className="text-xs text-muted">Each recovery code works once.</span>
+          <input
+            id="rc"
+            autoFocus
+            autoComplete="off"
+            placeholder="XXXX-XXXX"
+            aria-invalid={!!error || undefined}
+            aria-describedby={error ? "rc-error" : undefined}
+            className={cn("input h-11 rounded-[10px] font-mono tracking-widest uppercase", error && "border-danger-500 focus:border-danger-500 focus:shadow-[0_0_0_3px_var(--color-danger-50)]")}
+            value={code}
+            onChange={(e) => {
+              setCode(e.target.value);
+              setError("");
+            }}
+          />
+          {error ? <FieldError id="rc-error">{error}</FieldError> : <span className="text-xs text-muted">Each recovery code works once.</span>}
         </div>
       ) : (
         <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
           <legend className="mb-2.5 text-[13px] font-medium">Authentication code</legend>
-          <CodeInput value={code} onChange={setCode} autoFocus />
-          <span className="text-xs text-muted">Codes refresh every 30 seconds.</span>
+          <CodeInput
+            value={code}
+            onChange={(c) => {
+              setCode(c);
+              setError("");
+            }}
+            autoFocus
+            invalid={!!error}
+            describedBy={error ? "code-error" : undefined}
+          />
+          {error ? <FieldError id="code-error">{error}</FieldError> : <span className="text-xs text-muted">Codes refresh every 30 seconds.</span>}
         </fieldset>
       )}
-      <button type="submit" disabled={busy || (!recovery && code.length !== 6)} className="btn-primary h-[46px] rounded-[10px] text-[15px]">
-        {busy && <Spinner />}Verify
+      <button type="submit" disabled={busy || (!recovery && code.length !== 6)} className="btn-lime h-11 rounded-[10px] text-[14.5px]">
+        {busy ? <Spinner /> : null}
+        {busy ? "Verifying…" : "Verify and continue"}
+        {!busy && <ArrowRight size={16} strokeWidth={2.2} />}
       </button>
-      <div className="flex flex-wrap items-center justify-between gap-3 text-[13px]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft pt-5 text-[13px]">
         <button
           type="button"
-          className="font-semibold text-brand"
+          className="font-semibold text-brand hover:text-brand-700"
           onClick={() => {
             setRecovery(!recovery);
             setCode("");
@@ -75,8 +98,8 @@ export function MfaChallenge({ email }: { email: string }) {
         >
           {recovery ? "Use authenticator code" : "Use a recovery code"}
         </button>
-        <button type="button" onClick={signOut} className="text-ink-3">
-          Sign out
+        <button type="button" onClick={signOut} className="text-muted hover:text-ink">
+          Use a different account
         </button>
       </div>
     </form>

@@ -20,8 +20,8 @@ export function ResumeSuggestion({ projectId }: { projectId: string }) {
   }, [projectId]);
 
   return (
-    <div className="flex flex-col gap-3.5 bg-[#FBFCFC] px-5 py-[18px]">
-      <span className="eyebrow bg-warn-50 text-warn">AI suggestion</span>
+    <div className="flex flex-col gap-3.5 bg-brand-25 px-5 py-[18px]">
+      <span className="eyebrow bg-lime text-coal">AI suggestion</span>
       <div className="flex flex-col gap-1">
         <span className="text-xs text-muted">Recommended next step</span>
         {!data ? (
@@ -40,7 +40,7 @@ export function ResumeSuggestion({ projectId }: { projectId: string }) {
           <span className="text-xs text-muted">Based on</span>
           <div className="flex flex-wrap gap-1.5">
             {data.suggestion.basedOn.map((b) => (
-              <Link key={b} href={`/projects/${projectId}/assistant`} className="rounded-full border border-line bg-white px-[9px] py-[3px] text-xs text-ink-2">
+              <Link key={b} href={`/projects/${projectId}/assistant`} className="rounded-full border border-line bg-white px-[9px] py-[3px] text-xs text-ink-2 hover:border-coal hover:text-ink">
                 {b}
               </Link>
             ))}

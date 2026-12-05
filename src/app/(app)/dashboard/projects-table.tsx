@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/icons";
+import { Select } from "@/components/select";
 import { Dot } from "@/components/ui";
 import { STATUS_BAR, STATUS_PILL } from "@/lib/catalog";
 
@@ -35,32 +36,20 @@ export function ProjectsTable({ rows }: { rows: ProjectRow[] }) {
           <span className="sr-only-x">Search projects</span>
           <input placeholder="Search projects" value={q} onChange={(e) => setQ(e.target.value)} className="w-[140px] border-0 bg-transparent text-[13px] text-ink outline-none" />
         </label>
-        <label className="flex h-8 items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 text-[13px] text-ink-2">
-          <Icon name="filter" size={14} />
-          <span className="sr-only-x">Status</span>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="bg-transparent outline-none">
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>
-                Status: {s}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex h-8 items-center rounded-lg border border-line bg-white px-2.5 text-[13px] text-ink-2">
-          <span className="sr-only-x">Sort</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value as keyof typeof SORTS)} className="bg-transparent outline-none">
-            {Object.entries(SORTS).map(([k, v]) => (
-              <option key={k} value={k}>
-                Sort: {v}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select size="filter" aria-label="Filter by status" icon={<Icon name="filter" size={14} />} prefix="Status:" value={status} onChange={setStatus} options={STATUSES} />
+        <Select
+          size="filter"
+          aria-label="Sort projects"
+          prefix="Sort:"
+          value={sort}
+          onChange={setSort}
+          options={(Object.keys(SORTS) as (keyof typeof SORTS)[]).map((k) => ({ value: k, label: SORTS[k] }))}
+        />
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] border-collapse text-[13px]">
           <thead>
-            <tr className="text-left text-xs text-muted">
+            <tr className="bg-canvas text-left text-[11px] font-semibold tracking-[0.04em] text-muted uppercase">
               <th className="border-b border-line-soft px-5 py-2.5 font-medium">Name</th>
               <th className="border-b border-line-soft px-3 py-2.5 font-medium">Status</th>
               <th className="border-b border-line-soft px-3 py-2.5 font-medium">Stack</th>
@@ -72,7 +61,7 @@ export function ProjectsTable({ rows }: { rows: ProjectRow[] }) {
           </thead>
           <tbody>
             {shown.map((p) => (
-              <tr key={p.id} className="hover:bg-[#FBFCFC]">
+              <tr key={p.id} className="transition-colors hover:bg-brand-25">
                 <td className="border-b border-line-row px-5 py-3">
                   <Link href={`/projects/${p.id}`} className="flex items-center gap-2.5 font-semibold text-ink hover:text-ink">
                     <Dot color={p.color} />
@@ -97,7 +86,7 @@ export function ProjectsTable({ rows }: { rows: ProjectRow[] }) {
                 <td className="border-b border-line-row p-3 text-ink-2">{p.next}</td>
                 <td className="border-b border-line-row p-3 whitespace-nowrap text-muted">{p.last}</td>
                 <td className="border-b border-line-row py-3 pr-5 pl-3">
-                  {p.gh ? <span className="pill bg-chip text-ink-2">Connected</span> : <span className="pill border border-dashed border-[#CBD2DA] bg-white text-muted">Not connected</span>}
+                  {p.gh ? <span className="pill gap-1 bg-coal text-white"><span className="h-1.5 w-1.5 rounded-full bg-lime" />Connected</span> : <span className="pill border border-dashed border-[#CBD2DA] bg-white text-muted">Not connected</span>}
                 </td>
               </tr>
             ))}

@@ -11,7 +11,7 @@ type Source = { n: number; kind: string; label: string; href: string };
 type Msg = { role: "user" | "assistant"; content: string; suggestion?: string | null; suggestedTask?: { title: string; priority: string } | null; sources?: Source[]; context?: { label: string; count: string }[]; error?: boolean };
 
 const PROMPTS = ["Where did I stop?", "Explain how authentication works", "Which tasks are blocked and why?", "What third-party services does this use?"];
-const CTX_COLORS = ["#0A8D7C", "#3B6FD8", "#7A5AF8", "#F6921E", "#94A3B8", "#D6457A"];
+const CTX_COLORS = ["#A9D41C", "#3B6FD8", "#7A5AF8", "#F6921E", "#94A3B8", "#D6457A"];
 
 /** Renders **bold**, `code` and [n] citations from model output, safely (no HTML injection). */
 function Rich({ text, sources, projectId }: { text: string; sources: Source[]; projectId: string }) {
@@ -116,7 +116,7 @@ export function Assistant({
   }
 
   return (
-    <div className="flex flex-1 flex-wrap">
+    <div className="flex flex-1 flex-wrap overflow-hidden rounded-[16px] bg-white">
       {/* Conversations */}
       <aside aria-label="Conversations" className="flex w-[240px] flex-none flex-col gap-2 border-r border-line bg-white p-3 max-lg:w-full max-lg:border-r-0 max-lg:border-b">
         <Link href={`${base}/assistant`} className="btn h-9 border border-dashed border-[#CBD2DA] bg-white font-medium text-ink-2 hover:text-ink">
@@ -160,7 +160,7 @@ export function Assistant({
           )}
           {messages.map((m, i) =>
             m.role === "user" ? (
-              <div key={i} className="max-w-[80%] self-end rounded-[14px_14px_4px_14px] bg-brand px-[15px] py-[11px] leading-normal text-white">
+              <div key={i} className="max-w-[80%] self-end rounded-[14px_14px_4px_14px] bg-coal px-[15px] py-[11px] leading-normal text-white">
                 {m.content}
               </div>
             ) : (
@@ -273,7 +273,7 @@ export function Assistant({
               </span>
               <span className="text-xs text-muted max-sm:hidden">Docs · Sessions · Tasks · GitHub</span>
               <span className="flex-1" />
-              <button type="submit" aria-label="Send" disabled={busy || !input.trim()} className="inline-flex h-9 w-9 items-center justify-center rounded-[9px] bg-brand text-white disabled:opacity-50">
+              <button type="submit" aria-label="Send" disabled={busy || !input.trim()} className="inline-flex h-9 w-9 items-center justify-center rounded-[9px] bg-lime text-coal hover:bg-[#c6ef2a] disabled:opacity-50">
                 <Icon name="send" />
               </button>
             </div>

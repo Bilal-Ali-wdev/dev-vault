@@ -6,11 +6,13 @@
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
   --font-display: var(--font-jakarta), var(--font-inter), sans-serif;
 
-  --color-brand: #077264;
-  --color-brand-500: #0a8d7c;
-  --color-brand-700: #05584d;
-  --color-brand-50: #e7f4f2;
-  --color-brand-25: #f1f9f7;
+  /* Primary is lime #d4f94c (= --color-lime). Lime is a fill colour: put coal text on it, never white.
+     brand / brand-700 are a dark olive of the same hue for text and icons on white (AA contrast). */
+  --color-brand: #4a6300;
+  --color-brand-500: #a9d41c;
+  --color-brand-700: #364900;
+  --color-brand-50: #f4fcd6;
+  --color-brand-25: #fafdea;
   --color-mint: #8fe3d6;
 
   --color-ink: #1e293b;
@@ -57,9 +59,33 @@
   --color-copy: #3c4f4d;
   --color-copy-dark: #0b1f1d;
 
+  /* Landing page (light paper + coal + lime) */
+  --color-paper: #f3f3f0;
+  --color-coal: #111111;
+  --color-coal-2: #1b1b1b;
+  --color-coal-line: #2a2a2a;
+  --color-lime: #d4f94c;
+  --color-lime-50: #f7fde3;
+  --color-grape: #8b3dff;
+  --color-grape-50: #efe7ff;
+  --color-smoke: #6b6b6b;
+
   --animate-rise: dv-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-float: dv-float 6s ease-in-out infinite;
   --animate-marquee: dv-marquee 40s linear infinite;
+  --animate-select-in: dv-select-in 0.12s ease-out;
+
+  /* Custom <Select> menu opening */
+  @keyframes dv-select-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 
   /* Moves content left → right: starts shifted one half left, ends at 0 */
   @keyframes dv-marquee {
@@ -120,7 +146,7 @@ html {
     color: var(--color-brand-700);
   }
   :focus-visible {
-    outline: 2px solid var(--color-brand-500);
+    outline: 2px solid var(--color-coal);
     outline-offset: 2px;
   }
   button:not(:disabled),
@@ -130,11 +156,11 @@ html {
 }
 
 @utility input {
-  @apply h-[42px] w-full rounded-[9px] border border-field bg-white px-3 text-sm text-ink outline-none transition placeholder:text-faint focus:border-brand-500 focus:shadow-[0_0_0_3px_var(--color-brand-50)];
+  @apply h-[42px] w-full rounded-[9px] border border-field bg-white px-3 text-sm text-ink outline-none transition placeholder:text-faint focus:border-coal focus:shadow-[0_0_0_3px_rgba(212,249,76,.55)];
 }
 
 @utility input-sm {
-  @apply h-[38px] w-full rounded-lg border border-field bg-white px-2.5 text-[13px] text-ink outline-none transition placeholder:text-faint focus:border-brand-500 focus:shadow-[0_0_0_3px_var(--color-brand-50)];
+  @apply h-[38px] w-full rounded-lg border border-field bg-white px-2.5 text-[13px] text-ink outline-none transition placeholder:text-faint focus:border-coal focus:shadow-[0_0_0_3px_rgba(212,249,76,.55)];
 }
 
 @utility label {
@@ -146,7 +172,7 @@ html {
 }
 
 @utility btn-primary {
-  @apply btn bg-brand text-white hover:bg-brand-700 hover:text-white;
+  @apply btn bg-lime text-coal hover:bg-[#c6ef2a] hover:text-coal;
 }
 
 @utility btn-secondary {
@@ -194,7 +220,7 @@ html {
 }
 
 @utility input-area {
-  @apply w-full rounded-[9px] border border-field bg-white px-3 py-2.5 text-sm leading-relaxed text-ink outline-none transition placeholder:text-faint focus:border-brand-500 focus:shadow-[0_0_0_3px_var(--color-brand-50)];
+  @apply w-full rounded-[9px] border border-field bg-white px-3 py-2.5 text-sm leading-relaxed text-ink outline-none transition placeholder:text-faint focus:border-coal focus:shadow-[0_0_0_3px_rgba(212,249,76,.55)];
 }
 
 /* Grid-paper background for landing sections. Sits behind content; fades out at the left/right edges.
@@ -219,4 +245,22 @@ html {
 
 @utility grid-bg-dark {
   --grid-line: rgb(143 227 214 / 0.07);
+}
+
+/* Auth & onboarding screens: lime primary on coal/white.
+   Lime (#d4f94c) is only 1.2:1 on white, so it is used as a fill (buttons, badges, dark panel accents);
+   text, links, icons and focus borders on white use the darker olive shades below (AA). */
+.auth-theme {
+  --color-brand: #4a6300;
+  --color-brand-500: #5e7d00;
+  --color-brand-700: #3d5200;
+  --color-brand-50: #ecf9b8;
+  --color-brand-25: var(--color-lime-50);
+  --color-mint: var(--color-lime);
+  --color-deep: var(--color-coal);
+  --grid-line: rgb(212 249 76 / 0.06);
+}
+
+@utility btn-lime {
+  @apply btn bg-lime text-coal shadow-[0_8px_20px_-10px_rgba(120,160,0,.7)] hover:bg-[#c6ef2f] hover:text-coal disabled:shadow-none;
 }
